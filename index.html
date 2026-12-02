@@ -19,7 +19,6 @@
 .ring{fill:none;stroke:var(--accent);stroke-width:1.6}.tick{stroke:var(--accent);stroke-width:1.4}
 .disc{fill:var(--accent)}.orbit{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 9;opacity:.22}
 .sunlab{fill:var(--ink);font-size:calc(17px*var(--ls,1));font-weight:500}
-.trk{stroke:var(--accent);stroke-width:2;stroke-dasharray:5 9;fill:none;transition:opacity .4s}
 .det{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;will-change:transform}
 .det.on{opacity:1}
 .det i{position:absolute;width:30px;height:30px;border:1.5px solid var(--ink)}
@@ -114,7 +113,7 @@
         <g id="ret"><line class="ret" x1="-600" x2="2520" y1="430" y2="430"/><line class="ret" x1="1220" x2="1220" y1="-400" y2="1480"/></g>
         <circle class="orbit" cx="1400" cy="-370" r="820"/><g id="sun"><circle class="disc" id="disc" cx="1220" cy="430" r="30"/><circle class="ring" cx="1220" cy="430" r="62"/><g id="ticks"></g></g>
         <text class="sunlab" id="sunlab" x="1300" y="396">Sonne</text>
-        <path class="trk" id="trk" style="opacity:0"/><path class="trk" id="trk2" style="opacity:0"/>
+        
       </svg>
     </div>
     <header class="nav">
@@ -255,8 +254,6 @@
     C.forEach(c => { if (!c.d) return; const vis = c.x + c.w > -12 && c.x < 1940, on = p >= c.det && vis; if (p >= c.det) n++;
       c.d.style.transform = `translate3d(${(c.x - 12).toFixed(1)}px,${(c.y - 12).toFixed(1)}px,0)`; c.d.classList.toggle('on', on); c.d.classList.toggle('cls', p >= c.cls);
       let txt = 'zieht vorbei'; if (c.hit) txt = p < c.t0 ? 'trifft die Sonne in ' + mmss((c.t0 - p) * 1500) : p < c.t1 ? 'verdeckt die Sonne' : 'durchgezogen'; if (c.s.textContent !== txt) c.s.textContent = txt; });
-    const a = C[1], b = C[3], line = (c, el) => { const on = p >= c.cls && p < c.t0 + .02; el.style.opacity = on ? 1 : 0; if (on) el.setAttribute('d', `M${(c.x + c.w * .8).toFixed(0)} ${(c.y + c.h * .55).toFixed(0)}L${SUN[0] - 98} ${SUN[1]}`); };
-    line(a, $('trk')); line(b, $('trk2'));
     $('disc').style.opacity = 1 - cvr; 
     const k = bounds.findIndex(v => p < v); copy.forEach((d, i) => d.classList.toggle('on', i === k));
     $('hint').style.opacity = p < .03 ? 1 : 0; $('bar').style.transform = 'scaleX(' + p.toFixed(4) + ')';
