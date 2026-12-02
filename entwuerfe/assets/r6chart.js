@@ -43,7 +43,19 @@
     const set = (k, t) => { const o = wrap.querySelector('[data-out="' + k + '"]'); if (o && o.textContent !== t) o.textContent = t; };
     const MP = D.meas.map((v, i) => [i * D.step, v]);
     q('.k-later').setAttribute('d', smooth(MP.map(([m, v]) => [X(m), Y(v)])));
-    const pred = (k, j) => { const a = D.fc[Math.floor(k)], b = D.fc[Math.min(D.fc.length - 1, Math.floor(k) + 1)], f = k - Math.floor(k); return a[j] * (1 - f) + b[j] * f; };
+    /* Prognose an festen Uhrzeiten: Jeder Wert gehört zu einem Zeitpunkt T, nicht zu einem Vorlauf. Zwischen zwei Ausgaben
+       wird für dasselbe T überblendet, so bleiben die Punkte stehen, rechts kommen neue hinzu, links verschwinden sie. */
+    const KMAX = D.fc.length - 1, LMAX = D.leads[D.leads.length - 1];
+    const measAt = t => { const i = Math.max(0, Math.min(MP.length - 2, Math.floor(t / D.step))), f = t / D.step - i; return MP[i][1] * (1 - f) + MP[i + 1][1] * f; };
+    const fcIssue = (i, T) => { const iss = ISS0 + i * ISTEP, L = T - iss, r = D.fc[i], ls = D.leads;
+      if (L < 0 || L > LMAX + 1e-9) return null;
+      if (L < ls[0]) return measAt(iss) + (r[0] - measAt(iss)) * L / ls[0];
+      let j = 0; while (j < ls.length - 2 && ls[j + 1] < L) j++;
+      const f = Math.min(1, (L - ls[j]) / (ls[j + 1] - ls[j])); return r[j] * (1 - f) + r[j + 1] * f; };
+    const predT = (k, T) => { const i0 = Math.floor(k), i1 = Math.min(KMAX, i0 + 1), f = k - i0, a = fcIssue(i0, T), b = fcIssue(i1, T);
+      return a == null ? b : b == null ? a : a * (1 - f) + b * f; };
+    const pred = (k, j) => predT(k, ISS0 + k * ISTEP + D.leads[j]);
+    const GRID = D.step;                                                  // Stützstellen alle 5 min auf der Uhr
 
     function frame(k) {
       const n = ISS0 + k * ISTEP;                                         // Ausgabezeitpunkt der Prognose
@@ -51,9 +63,12 @@
       const i0 = Math.min(MP.length - 2, Math.floor(n / D.step)), f0 = n / D.step - i0, now = MP[i0][1] * (1 - f0) + MP[i0 + 1][1] * f0;
       const past = MP.slice(0, i0 + 1).concat(f0 > .02 ? [[n, now]] : []), last = [n, now];
       q('.k-act').setAttribute('d', smooth(past.map(([m, v]) => [X(m), Y(v)])));
-      const fp = [[X(n), Y(now)]].concat(D.leads.map((l, j) => [X(n + l), Y(pred(k, j))]));
+      const fp = [[X(n), Y(now)]], dots = [];
+      for (let T = Math.floor(n / GRID + 1e-6) * GRID + GRID; T < n + LMAX - 1e-6; T += GRID) {
+        const v = predT(k, T); if (v == null) continue; fp.push([X(T), Y(v)]); if (T % 15 === 0) dots.push([X(T), Y(v)]); }
+      fp.push([X(n + LMAX), Y(predT(k, n + LMAX))]);
       q('.k-fc').setAttribute('d', smooth(fp));
-      q('.k-fcp').innerHTML = fp.slice(1).filter((p, j) => D.leads[j] % 15 === 0).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
+      q('.k-fcp').innerHTML = dots.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
       const nx = X(n);
       q('.k-now').setAttribute('x1', nx); q('.k-now').setAttribute('x2', nx);
       const nl = q('.k-nowlab'); nl.textContent = TX.now + ' ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
@@ -80,7 +95,6 @@
       const r20 = (pred(k, Math.max(0, D.leads.indexOf(15))) - now) / now * 100;
       set('ramp', (r20 >= 0 ? '+' : '−') + Math.abs(r20).toFixed(0) + ' %');
     }
-    const KMAX = D.fc.length - 1;
     let k = 2; frame(RM ? (D.rm ?? 16) : k);
     if (RM) return;
     let vis = false; new IntersectionObserver(e => vis = e[0].isIntersecting).observe(el);
