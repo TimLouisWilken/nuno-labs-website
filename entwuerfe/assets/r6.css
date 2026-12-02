@@ -1,5 +1,5 @@
 /* Nuno Labs – R6 „Raster“: gemeinsame Gestaltung der Unterseiten */
-:root{--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--bg:#f3f0ea;--ink:#141312;--muted:#77726a;--line:rgba(20,19,18,.16);--accent:#F26938;--card:#fbf9f5}
+:root{--mono:Inter,ui-sans-serif,system-ui,sans-serif;--bg:#F0F1F5;--ink:#141312;--muted:#6E717A;--line:rgba(20,19,18,.16);--accent:#F26938;--card:#FFFFFF}
 .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,3vw,44px)}
 h1,h2,h3{font-weight:500;letter-spacing:-.022em;line-height:1.14;margin:0;text-wrap:balance}
 .lab{font-family:var(--mono);font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);display:block;font-variant-numeric:tabular-nums}
@@ -12,10 +12,12 @@ h1,h2,h3{font-weight:500;letter-spacing:-.022em;line-height:1.14;margin:0;text-w
 .brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.02em;font-size:17px;margin-right:auto}.brand svg{width:26px;height:26px}
 .nav>a:not(.brand):not(.cta),.dd>span{color:var(--muted);cursor:pointer}.nav>a:not(.brand):not(.cta):hover,.dd:hover>span,.nav .cur{color:var(--ink)!important}
 .nav .cta{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:500}
+.brand,.nav .cta,.mm summary{white-space:nowrap}@media(max-width:520px){.nav{gap:10px}.nav .cta{padding:9px 13px;font-size:13px}.brand{font-size:16px}}
+
 .dd{position:relative;height:84px;display:flex;align-items:center}
 .dd div{position:absolute;top:62px;left:-14px;background:var(--card);border-radius:10px;padding:7px;min-width:220px;display:grid;opacity:0;visibility:hidden;transform:translateY(-4px);transition:.2s;box-shadow:0 0 0 1px var(--line),0 26px 40px -24px rgba(20,19,18,.4)}
 .dd:hover div,.dd:focus-within div{opacity:1;visibility:visible;transform:none}.dd div a{padding:9px 12px;border-radius:6px}.dd div a:hover{background:var(--bg)}
-.mm{display:none;position:relative}.mm summary{list-style:none;cursor:pointer;font-weight:500;padding:10px 0 10px 6px}.mm summary::-webkit-details-marker{display:none}
+.mm{display:none;position:relative}.mm summary{list-style:none;cursor:pointer;font-weight:500;padding:10px 10px 10px 6px}.mm summary::-webkit-details-marker{display:none}
 .mm div{position:absolute;right:0;top:100%;background:var(--card);border-radius:10px;padding:7px;min-width:230px;display:grid;box-shadow:0 0 0 1px var(--line),0 26px 40px -24px rgba(20,19,18,.4)}.mm div a{padding:10px 12px;border-radius:6px}
 @media(max-width:980px){.mm{display:block}.nav{gap:14px}}
 
