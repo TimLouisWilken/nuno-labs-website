@@ -88,13 +88,20 @@
       };
     },
     /* das Logo als Raster */
-    logo(t, W, H) {
-      const s = Math.min(W, H) * .92 / 100, ox = W / 2 - 50 * s, oy = H / 2 - 50 * s, Cs = [[50, 38, 23, 4, 0], [67, 60, 22, 3, 2], [33, 62, 22, 2, 4]];
+    /* Logo: drei Kreise. Mit der Maus: die Kreise weichen aus und federn zurück, unter dem Zeiger wachsen die Punkte wie unter einer Lupe */
+    logo(t, W, H, P) {
+      const s = Math.min(W, H) * .92 / 100, ox = W / 2 - 50 * s, oy = H / 2 - 50 * s, a = P ? P.a : 0;
+      const Cs = [[50, 38, 23, 4, 0], [67, 60, 22, 3, 2], [33, 62, 22, 2, 4]].map(c => {
+        let cx = ox + c[0] * s, cy = oy + c[1] * s;
+        if (a > .001) { const dx = cx - P.x, dy = cy - P.y, d = Math.hypot(dx, dy) || 1, push = 16 * s * a * Math.exp(-(d * d) / (2 * (38 * s) ** 2)); cx += dx / d * push; cy += dy / d * push; }
+        return [cx, cy, c[2] * s * (1 + .035 * Math.sin(t * .5 + c[4])), c[3]];
+      });
       return {
         cell(x, y) {
           let best = 0, col = 0;
-          for (const c of Cs) { const r = c[2] * s * (1 + .035 * Math.sin(t * .5 + c[4])), d = ss(1.16, .5, Math.hypot(x - ox - c[0] * s, y - oy - c[1] * s) / r); if (d > best + .02) { best = d; col = c[3]; } }
-          return best > .04 ? [RMAX * Math.pow(best, .75), col] : [.8, 5];
+          for (const c of Cs) { const d = ss(1.16, .5, Math.hypot(x - c[0], y - c[1]) / c[2]); if (d > best + .02) { best = d; col = c[3]; } }
+          const lens = a > .001 ? 1 + .45 * a * Math.exp(-((x - P.x) ** 2 + (y - P.y) ** 2) / (2 * (16 * s) ** 2)) : 1;
+          return best > .04 ? [Math.min(SP * .5, RMAX * Math.pow(best, .75) * lens), col] : [.8 * lens, 5];
         }
       };
     }
@@ -103,9 +110,16 @@
   function mount(el) {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), make = MOTIF[el.dataset.raster] || MOTIF.wolke; el.appendChild(cv);
     let W = 0, H = 0, dpr = 1, vis = false, t = +(el.dataset.t || 0) || 40;
+    /* Mauszeiger, geglättet: P.a blendet die Wirkung beim Hineinfahren ein und beim Verlassen wieder aus */
+    const P = { x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0 };
+    if (!RM && el.dataset.raster === 'logo') {
+      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); P.tx = e.clientX - r.left; P.ty = e.clientY - r.top; if (!P.a) { P.x = P.tx; P.y = P.ty; } P.ta = 1; });
+      el.addEventListener('pointerleave', () => { P.ta = 0; });
+    }
     function size() { const r = el.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; }
     function draw() {
-      const m = make(t, W, H), buf = [[], [], [], [], [], []];
+      P.x += (P.tx - P.x) * .18; P.y += (P.ty - P.y) * .18; P.a += (P.ta - P.a) * .08; if (P.a < .002) P.a = 0;
+      const m = make(t, W, H, P), buf = [[], [], [], [], [], []];
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); m.before && m.before(ctx);
       for (let j = 0, y = ROW / 2; y < H; j++, y = ROW / 2 + j * ROW) for (let x = SP / 2 + (j & 1) * SP / 2; x < W; x += SP) { const c = m.cell(x, y); if (c[1]) buf[c[1]].push(x, y, c[0]); }
       for (let k = 1; k < 6; k++) { const b = buf[k]; if (!b.length) continue; ctx.fillStyle = COL[k]; ctx.beginPath(); for (let i = 0; i < b.length; i += 3) { ctx.moveTo(b[i] + b[i + 2], b[i + 1]); ctx.arc(b[i], b[i + 1], b[i + 2], 0, 6.283); } ctx.fill(); }
