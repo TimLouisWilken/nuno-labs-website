@@ -28,16 +28,16 @@
 .det b{left:-6px}.det span{right:-6px;color:var(--muted);opacity:0;transition:opacity .4s}
 .det.cls span{opacity:1}.det.hit i{border-color:var(--accent)}.det.hit span{color:var(--accent)}
 
-.nav{position:absolute;left:clamp(12px,2vw,30px);right:clamp(12px,2vw,30px);top:14px;display:flex;align-items:center;gap:30px;padding:7px 7px 7px 18px;font-size:14px;z-index:6;background:var(--card);border-radius:999px;box-shadow:0 0 0 1px var(--line),0 14px 30px -22px rgba(20,19,18,.35)}
+.nav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:30px;padding:22px clamp(18px,2.6vw,38px);font-size:14px;z-index:6}
 .brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.02em;font-size:17px;margin-right:auto}.brand svg{width:26px;height:26px}
 .nav>a:not(.brand):not(.cta),.dd>span{color:var(--muted);cursor:pointer}.nav>a:hover,.dd:hover>span{color:var(--ink)!important}
-.dd{position:relative;padding:12px 0}.dd>div{margin-top:7px}.dd>div,.mm>div{position:absolute;top:100%;left:-14px;background:var(--card);border-radius:10px;padding:7px;min-width:220px;display:grid;box-shadow:0 0 0 1px var(--line),0 26px 40px -24px rgba(20,19,18,.4)}
+.dd{position:relative;padding:12px 0}.dd>div,.mm>div{position:absolute;top:100%;left:-14px;background:var(--card);border-radius:10px;padding:7px;min-width:220px;display:grid;box-shadow:0 0 0 1px var(--line),0 26px 40px -24px rgba(20,19,18,.4)}
 .dd>div{opacity:0;visibility:hidden;transform:translateY(-4px);transition:.2s}.dd:hover>div,.dd:focus-within>div{opacity:1;visibility:visible;transform:none}.dd>div a,.mm>div a{padding:9px 12px;border-radius:6px}.dd>div a:hover{background:var(--bg)}
 .mm{display:none;position:relative}.mm summary{list-style:none;cursor:pointer;font-weight:500;padding:10px 10px 10px 6px}.mm summary::-webkit-details-marker{display:none}.mm>div{left:auto;right:0}
 .more{display:inline-block;margin-top:34px;font-size:15px;font-weight:500;box-shadow:inset 0 -1px 0 var(--ink);padding-bottom:3px;transition:.2s}.more:hover{color:var(--accent);box-shadow:inset 0 -1px 0 var(--accent)}
 .foot{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:0 0 18px}.foot span{margin-right:auto}.foot a:hover{color:var(--ink)}
 .nav .cta{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:500}
-.brand,.nav .cta,.mm summary{white-space:nowrap}@media(max-width:520px){.nav{gap:10px;padding-left:14px}.nav .cta{padding:9px 13px;font-size:13px}.brand{font-size:16px}}
+.brand,.nav .cta,.mm summary{white-space:nowrap}@media(max-width:520px){.nav{gap:10px}.nav .cta{padding:9px 13px;font-size:13px}.brand{font-size:16px}}
 
 .meta{position:absolute;left:clamp(18px,2.6vw,38px);top:84px;z-index:5;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;gap:22px}
 .meta b{font-weight:500;color:var(--ink)}
@@ -172,9 +172,9 @@
   const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const MAPS = {}; for (const k in NUNO_CLOUDS) { const m = NUNO_CLOUDS[k], b = atob(m.d), d = new Float32Array(b.length); for (let i = 0; i < b.length; i++) d[i] = b.charCodeAt(i) / 255; MAPS[k] = { w: m.w, h: m.h, r: m.r, d }; }
   const C = [
-    { id: '01', m: 'b', w: 360, flip: 0, x0: 300, vx: 2250, y0: -30, vy: 30, det: .07, cls: .19, hit: 0 },
+    { id: '01', m: 'b', w: 360, flip: 0, x0: 300, vx: 2250, y0: 545, vy: 10, det: .07, cls: .19, hit: 0 },
     { id: '02', m: 'a', w: 600, flip: 0, x0: -784, vx: 2300, y0: 195, vy: 50, det: .13, cls: .30, hit: 1, t0: .64, t1: .895 },
-    { id: '03', m: 'b', w: 330, flip: 1, x0: -1500, vx: 2500, y0: -10, vy: 20, det: .62, cls: .74, hit: 0 },
+    { id: '03', m: 'b', w: 330, flip: 1, x0: -1500, vx: 2500, y0: 560, vy: 8, det: .62, cls: .74, hit: 0 },
     { id: '04', m: 'a', w: 540, flip: 1, x0: -2100, vx: 2700, y0: 185, vy: 50, det: .84, cls: .93, hit: 1, t0: 1.18, t1: 1.4 },
     { id: '', m: 'c', w: 150, flip: 0, x0: -260, vx: 2400, y0: 640, vy: -30, det: 9, cls: 9, hit: 0 }
   ];
