@@ -1,5 +1,5 @@
 /* Nuno Labs – R6 „Raster“: Prognose-Diagramm als Messschrieb (Beispieldaten).
-   Keine Karte, keine Kacheln: Achsen mit Strichen, Prognose als glatte Kurve, Unsicherheit als Punktraster,
+   Keine Karte, keine Kacheln: Achsen mit Strichen, Prognose als glatte Kurve, Unsicherheit als Quantilbänder 50 / 80 %,
    Beschriftung direkt an den Linien, Ablesetabelle darunter. */
 (function () {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,9 +37,8 @@
     }
     const nwpPath = Array.from({ length: N + 1 }, (_, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(nwp(i)).toFixed(1)).join('');
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beispiel: gemessene Leistung, Wettermodell und Nuno-Prognose bis zwei Stunden voraus">
-      <defs><pattern id="${id}p" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.05" class="k-dotfill"/></pattern></defs>
       ${g}<path class="k-nwp" d="${nwpPath}"/>
-      <path class="k-band" fill="url(#${id}p)"/><path class="k-act"/><path class="k-fc"/>
+      <path class="k-b1"/><path class="k-b2"/><path class="k-act"/><path class="k-fc"/>
       <line class="k-now" y1="${T - 4}" y2="${H - B}"/><text class="k-nowlab" y="${T - 12}"></text><circle class="k-mark" r="4"/>
       <g class="k-ann"><line class="k-lead"/><text class="k-annt"></text></g>
       <text class="k-end k-end-n">Wettermodell</text><text class="k-end k-end-f">Nuno-Prognose</text><text class="k-end k-end-a" text-anchor="end">Gemessen</text></svg>`;
@@ -53,16 +52,17 @@
       const now = act(n); a += 'L' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1);
       /* Prognose als glatte Kurve bis zwei Stunden voraus, Band wird mit dem Horizont breiter */
       const end = Math.min(N, n + 120);
-      let f = 'M' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1), up = [[X(n), Y(now)]], lo = [[X(n), Y(now)]], low = { v: now, j: n };
+      let f = 'M' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1), u9 = [[X(n), Y(now)]], l1 = [[X(n), Y(now)]], u7 = [[X(n), Y(now)]], l2 = [[X(n), Y(now)]], low = { v: now, j: n };
       for (let j = Math.ceil(n); j <= end; j++) {
-        const v = fc(n, j), bw = .6 + 5.5 * Math.min(1, (j - n) / 120);
+        const v = fc(n, j), bw = .8 + 6.5 * Math.min(1, (j - n) / 120);
         f += 'L' + X(j).toFixed(1) + ' ' + Y(v).toFixed(1);
-        up.push([X(j), Y(v + bw)]); lo.push([X(j), Y(Math.max(0, v - bw))]);
+        /* Quantile: nach unten breiter als nach oben, weil neue Wolken nur Leistung kosten können */
+        u9.push([X(j), Y(v + bw * .75)]); l1.push([X(j), Y(Math.max(0, v - bw * 1.35))]); u7.push([X(j), Y(v + bw * .35)]); l2.push([X(j), Y(Math.max(0, v - bw * .6))]);
         if (v < low.v) low = { v, j };
       }
       const pp = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
       q('.k-act').setAttribute('d', a); q('.k-fc').setAttribute('d', f);
-      q('.k-band').setAttribute('d', up.length ? pp(up) + pp(lo.reverse()).replace('M', 'L') + 'Z' : '');
+      q('.k-b1').setAttribute('d', pp(u9) + pp(l1.reverse()).replace('M', 'L') + 'Z'); q('.k-b2').setAttribute('d', pp(u7) + pp(l2.reverse()).replace('M', 'L') + 'Z');
       const nx = X(n);
       q('.k-now').setAttribute('x1', nx); q('.k-now').setAttribute('x2', nx);
       const nl = q('.k-nowlab'); nl.textContent = 'Jetzt ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');

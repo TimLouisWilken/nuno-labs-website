@@ -11,7 +11,7 @@
 .k-nwp{fill:none;stroke:var(--muted);stroke-width:1.1;opacity:.75}
 .k-act{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .k-fc{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.k-dotfill{fill:var(--accent);opacity:.55}
+.k-b1{fill:var(--accent);opacity:.12}.k-b2{fill:var(--accent);opacity:.25}
 .k-now{stroke:var(--ink);stroke-width:1}
 .k-nowlab{fill:var(--ink);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
 .k-mark{fill:var(--ink)}
@@ -24,6 +24,6 @@
 .i-ro td.fc{color:var(--accent)}
 .i-key{display:none;flex-wrap:wrap;gap:4px 16px;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--muted);margin-top:10px}
 .i-key span::before{content:"";display:inline-block;width:12px;height:0;border-top:2px solid var(--ink);border-radius:2px;margin-right:6px;vertical-align:middle}
-.i-key .f::before{border-color:var(--accent)}.i-key .n::before{border-color:var(--muted)}
+.i-key .f::before{border-color:var(--accent)}.i-key .b::before{height:9px;border:0;background:var(--accent);opacity:.35}.i-key .n::before{border-color:var(--muted)}
 .note{font-family:var(--mono);font-size:10.5px!important;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin-top:12px}
 @media(max-width:620px){.i-key{display:flex}.i-ro{font-size:11px}.i-ro td{font-size:13px}.i-ro th:nth-child(5),.i-ro td:nth-child(5){display:none}}
