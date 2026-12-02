@@ -181,32 +181,49 @@
   const $ = id => document.getElementById(id), world = $('world'), cv = $('cv'), ctx = cv.getContext('2d'), story = $('story');
   C.forEach(c => { c.h = c.w * MAPS[c.m].r; if (!c.id) return; c.det = Math.max(0, (-c.w - c.x0) / c.vx); c.cls = c.det; /* schon beim Eintritt ins Bild erfasst */ const d = document.createElement('div'); d.className = 'det' + (c.hit ? ' hit' : ''); d.style.width = (c.w + 24) + 'px'; d.style.height = (c.h + 24) + 'px'; d.innerHTML = `<i></i><i></i><i></i><i></i><b>Wolke ${c.id}<u> · 9,4 m/s</u></b><span></span>`; world.appendChild(d); c.d = d; c.s = d.querySelector('span'); });
   let tk = ''; for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180, r0 = 74, r1 = a % 45 ? 82 : 92; tk += `<line class="tick" x1="${SUN[0] + r0 * Math.cos(r)}" y1="${SUN[1] + r0 * Math.sin(r)}" x2="${SUN[0] + r1 * Math.cos(r)}" y2="${SUN[1] + r1 * Math.sin(r)}"/>`; } $('ticks').innerHTML = tk;
-  /* Zeitachse in Minuten: die Szene dauert 25 min, das Diagramm zeigt 20 min Rückblick und 120 min Prognose.
-     Leistung und Prognose hängen an denselben Wolken wie das Bild: Wolke 02 verdeckt die Sonne bei p .64–.895, Wolke 04 danach. */
-  const MIN = 25, BACK = 20, AHEAD = 120, RAMP = 1.75, DEPTH = .72, HIT = C.filter(c => c.hit);
-  const cov = (c, u, sh = 0) => { const a = c.t0 * MIN + sh, b = c.t1 * MIN + sh; return ss(a, a + RAMP, u) * (1 - ss(b - RAMP, b, u)); };
-  const cover = p => Math.min(1, HIT.reduce((s, c) => s + cov(c, p * MIN), 0));
+  /* Zeitachse in Minuten: die Szene dauert 25 min, das Diagramm zeigt 20 min Rückblick und 120 min Prognose. */
+  const MIN = 25, BACK = 20, AHEAD = 120;
+  /* Wind: alle Wolken ziehen auf einem gemeinsamen Vektor schräg durchs Bild. ys = Höhe beim Durchgang an der Sonne. */
+  const DRIFT = .15;
+  C.forEach(c => { c.ys = c.y0 + c.vy * (1220 - c.w / 2 - c.x0) / c.vx; });
+  const sunAt = pp => { const th = TH0 - (pp - .55) * .366; return [ORB[0] + ORB[2] * Math.cos(th), ORB[1] + ORB[2] * Math.sin(th)]; };
+  function densAt(c, cx, cy, wx, wy) { const m = MAPS[c.m]; let u = (wx - cx) / c.w; const v = (wy - cy) / c.h; if (u < 0 || u > 1 || v < 0 || v > 1) return 0; if (c.flip) u = 1 - u;
+    const fx = u * (m.w - 1), fy = v * (m.h - 1), x0 = fx | 0, y0 = fy | 0, x1 = Math.min(m.w - 1, x0 + 1), y1 = Math.min(m.h - 1, y0 + 1), ax = fx - x0, ay = fy - y0, d = m.d;
+    return (d[y0 * m.w + x0] * (1 - ax) + d[y0 * m.w + x1] * ax) * (1 - ay) + (d[y1 * m.w + x0] * (1 - ax) + d[y1 * m.w + x1] * ax) * ay; }
+  /* Abdeckung der Sonne je Wolke und Minute, direkt aus der Geometrie im Bild: Wolkendichte über der Sonnenscheibe gemittelt.
+     Damit fällt die Leistung genau dann, wenn eine Wolke im Bild vor der Sonne steht, und die Prognose kennt dieselben Zeitpunkte. */
+  const U0 = -25, DU = .25, NU = Math.round((AHEAD + 30 - U0) / DU) + 1, DISC = [[0, 0]];
+  for (const r of [26, 52]) for (let a = 0; a < 8; a++) DISC.push([r * Math.cos(a * Math.PI / 4 + r), r * Math.sin(a * Math.PI / 4 + r)]);
+  /* Treffende Wolken so in der Höhe ausrichten, dass sie die (weiterwandernde) Sonne wirklich mit ihrem dichten Teil queren */
+  const tot = c => { let sum = 0; for (let j = 0; j < NU; j += 2) { const pp = (U0 + j * DU) / MIN, x = c.x0 + pp * c.vx, y = c.ys + DRIFT * (x + c.w / 2 - 1220), S = sunAt(pp); sum += densAt(c, x, y, S[0], S[1]); } return sum; };
+  C.forEach(c => { if (!c.hit) return; const y0 = c.ys; let best = -1, by = y0; for (let dy = -220; dy <= 220; dy += 10) { c.ys = y0 + dy; const v = tot(c) - .002 * Math.abs(dy); if (v > best) { best = v; by = c.ys; } } c.ys = by; });
+  const GEO = C.map(c => { const tab = new Float32Array(NU);
+    for (let j = 0; j < NU; j++) { const pp = (U0 + j * DU) / MIN, x = c.x0 + pp * c.vx, y = c.ys + DRIFT * (x + c.w / 2 - 1220), S = sunAt(pp);
+      let d = 0; for (const [ox, oy] of DISC) d += densAt(c, x, y, S[0] + ox, S[1] + oy); tab[j] = Math.min(1, 1.35 * d / DISC.length); }
+    return tab; });
+  const occ = (k, u) => { const f = (u - U0) / DU; if (f <= 0 || f >= NU - 1) return 0; const i = f | 0, g = f - i; return GEO[k][i] * (1 - g) + GEO[k][i + 1] * g; };
+  /* Countdown im Bild („trifft die Sonne in …“) aus derselben Geometrie */
+  C.forEach((c, k) => { if (!c.hit) return; let j0 = -1, j1 = -1; GEO[k].forEach((v, j) => { if (v > .08) { if (j0 < 0) j0 = j; j1 = j; } }); if (j0 >= 0) { c.t0 = (U0 + j0 * DU) / MIN; c.t1 = (U0 + j1 * DU) / MIN; } });
+  const OPT = .8; /* wie viel Licht eine dichte Wolke wegnimmt */
+  const cover = p => Math.min(1, C.reduce((s, c, k) => s + occ(k, p * MIN), 0));
   const clr = u => 1 - .0000042 * u * u + .012 * Math.sin(u / 11) + .008 * Math.sin(u / 4.3 + 1);
-  /* Einbrüche über den ganzen Horizont: Wolke 02 und 04 aus dem Bild, danach Wolken, die die Kamera noch nicht sieht
-     (Zeit in Minuten, Tiefe 0–1, Rampe in Minuten). Jeder Einbruch hat eine eigene Tiefe und innen eine unruhige Struktur. */
-  const EV = [{ c: C[1], d: .72 }, { c: C[3], d: .48 }, { a: 40, b: 45, d: .36, r: 1.5 }, { a: 52, b: 62, d: .62, r: 2.5 }, { a: 68, b: 72, d: .42, r: 1.2 },
-    { a: 79, b: 92, d: .5, r: 4 }, { a: 100, b: 106, d: .72, r: 1.8 }, { a: 114, b: 119, d: .34, r: 2 }, { a: 126, b: 138, d: .6, r: 3.5 }]
-    .map((e, k) => e.c ? { a: e.c.t0 * MIN, b: e.c.t1 * MIN, d: e.d, r: RAMP, c: e.c, ph: k * 1.9 } : { ...e, r: Math.max(e.r, (e.b - e.a) * .4), ph: k * 1.9 });
-  const evc = (e, u, sh) => { const a = e.a + sh, b = e.b + sh; if (u < a - .1 || u > b + .1) return 0; return ss(a, a + e.r, u) * (1 - ss(b - e.r, b, u)) * (.82 + .18 * Math.sin((u - a) * 1.4 + e.ph)); };
-  const att = u => EV.reduce((s, e) => s * (1 - e.d * evc(e, u, 0)), 1);
-  const power = p => PMAX * clr(p * MIN) * att(p * MIN) + .2 * Math.sin(p * 90) + .12 * Math.sin(p * 37);
-  /* Probabilistische Prognose als Ensemble: Zeitpunkt und Tiefe jedes Einbruchs streuen. Wolken, die die Kamera schon erfasst hat,
-     sind eng bestimmt; spätere Wolken unsicherer, und die Unsicherheit wächst mit dem Horizont. */
+  /* Später eine längere bewölkte Phase, deren Wolken die Kamera noch nicht sieht (kommen im Bild nicht vor): aufgelockert, mit wechselnder Dichte. */
+  const LATE = { a: 74, b: 116, r: 7 };
+  const late = (u, sh = 0) => { const a = LATE.a + sh, b = LATE.b + sh; if (u < a || u > b) return 0;
+    return ss(a, a + LATE.r, u) * (1 - ss(b - LATE.r, b, u)) * Math.max(0, Math.min(1, .62 + .22 * Math.sin((u - a) * .5 + 1) + .14 * Math.sin((u - a) * 1.6))); };
+  const att = (u, shs, dep) => { let v = 1; C.forEach((c, k) => { v *= 1 - Math.min(.95, OPT * (dep ? dep[k] : 1)) * occ(k, u + (shs ? shs[k] : 0)); }); return v; };
+  const power = p => { const u = p * MIN; return PMAX * clr(u) * att(u) * (1 - .55 * late(u)) + .2 * Math.sin(p * 90) + .12 * Math.sin(p * 37); };
+  /* Probabilistische Prognose als Ensemble: Zeitpunkt und Tiefe jedes Einbruchs streuen. Erfasste Wolken sind eng bestimmt,
+     die spätere Phase deutlich unsicherer; die Unsicherheit wächst mit dem Horizont. */
   const M = 41, iz = q => { const t = Math.sqrt(-2 * Math.log(q < .5 ? q : 1 - q)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return q < .5 ? -z : z; };
   const Z = []; for (let i = 0; i < M; i++) Z.push(iz((i + .5) / M));
   const zz = (i, k, s) => Z[(i * (2 * k + 3) + k * s + s) % M];
   const qs = (a, q) => { const k = q * (a.length - 1), i = Math.floor(k), f = k - i; return a[i] + (a[Math.min(a.length - 1, i + 1)] - a[i]) * f; };
-  function ens(p, tau) { const now = p * MIN, u = now + tau, base = PMAX * clr(u), out = [];
-    for (let i = 0; i < M; i++) { let v = base;
-      EV.forEach((e, k) => { const lead = Math.max(0, e.a - now), seen = e.c && p >= e.c.det, st = seen ? .25 + .03 * lead : .6 + .03 * lead;
-        const dep = Math.min(.95, e.d * (1 + (seen ? .1 : .28) * zz(i, k, 1) * Math.min(1, lead / 10)));
-        v *= 1 - dep * evc(e, u, zz(i, k, 2) * st); });
-      out.push(Math.max(0, Math.min(41, v))); }
+  function ens(p, tau) { const now = p * MIN, u = now + tau, base = PMAX * clr(u), out = [], shs = [], dep = [], NL = C.length;
+    for (let i = 0; i < M; i++) {
+      C.forEach((c, k) => { const seen = !c.id || p >= c.det, st = seen ? .25 + .025 * tau : .8 + .04 * tau; shs[k] = zz(i, k, 2) * st; dep[k] = 1 + (seen ? .08 : .25) * zz(i, k, 1) * Math.min(1, tau / 10); });
+      const lead = Math.max(0, LATE.a - now), ls = zz(i, NL, 2) * (2.5 + .05 * lead), ld = .55 * (1 + .35 * zz(i, NL, 1));
+      out.push(Math.max(0, Math.min(41, base * att(u, shs, dep) * (1 - Math.min(.9, ld) * late(u, ls))))); }
     return out.sort((x, y) => x - y); }
   const gx = tau => 4 + 312 * (tau + BACK) / (BACK + AHEAD), gy = v => 78 - (v / 42) * 70;
   { let h = ''; [[0, 'jetzt', 'middle'], [30, '+30 min', 'middle'], [60, '+1 h', 'middle'], [90, '+1,5 h', 'middle'], [120, '+2 h', 'end']].forEach(([m, l, an]) => { const x = gx(m).toFixed(1); if (m) h += `<line class="tk" x1="${x}" x2="${x}" y1="8" y2="82"/>`; h += `<text x="${x}" y="95" text-anchor="${an}">${l}</text>`; }); $('ax').innerHTML = h; }
@@ -224,9 +241,6 @@
   const ROW = SP * .866;
   function draw() { const th = TH0 - (p - .55) * .366; SUN[0] = ORB[0] + ORB[2] * Math.cos(th); SUN[1] = ORB[1] + ORB[2] * Math.sin(th); const sunT = `translate(${(SUN[0] - SUN0[0]).toFixed(1)} ${(SUN[1] - SUN0[1]).toFixed(1)})`;
     t += .016; const cvr = cover(p);
-    /* Alle Wolken ziehen mit dem Wind: ein gemeinsamer Vektor, schräg von oben links nach unten rechts. An der Sonne (dx = 0) bleibt die Höhe wie gehabt, die Treffer stimmen also weiter. */
-    const DRIFT = .15;
-    C.forEach(c => { if (c.ys === undefined) c.ys = c.y0 + c.vy * (1220 - c.w / 2 - c.x0) / c.vx; }); /* Höhe beim Durchgang an der Sonne wie bisher */
     C.forEach((c, i) => { c.x = c.x0 + p * c.vx + 8 * Math.sin(t * .35 + i * 2); c.y = c.ys + DRIFT * (c.x + c.w / 2 - 1220) + 5 * Math.sin(t * .28 + i); });
     ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, 1920, 1080);
     /* Grundraster + Sonnenhalo als Punkte */
