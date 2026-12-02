@@ -33,6 +33,6 @@
 /* Diagramm „herkömmliche Prognose gegen Messung“ */
 .g-a{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .g-f{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
-.g-gap{fill:var(--accent);opacity:.16}
+.g-m{fill:var(--ink);opacity:.07}.g-ml{fill:none;stroke:var(--ink);stroke-width:1.1;opacity:.55;stroke-linejoin:round}.g-n{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
 .g-fl{fill:var(--muted)}
-.i-key .g::before{border-top-style:dashed;border-color:var(--muted)}.i-key .gp::before{height:9px;border:0;background:var(--accent);opacity:.3}
+.i-key .g::before{border-top-style:dashed;border-color:var(--muted)}.i-key .ma::before{height:9px;border:0;background:var(--ink);opacity:.12}.i-key .nu::before{border-color:var(--accent)}
