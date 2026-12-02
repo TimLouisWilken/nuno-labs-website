@@ -4,7 +4,7 @@
 (function () {
   const D = window.NUNO_M1; if (!D) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T0 = 7 * 60, N = (D.meas.length - 1) * D.step, YM = 70;        // 07:00 bis 16:00, Minuten
+  const T0 = 7 * 60, N = (D.meas.length - 1) * D.step, YM = 60;        // 07:00 bis 16:00, Minuten
   const ISS0 = 55;                                                    // erste Prognose 07:55
   const EN = (document.documentElement.lang || 'de').startsWith('en');
   const TX = EN ? { now: 'Now', fc: 'Nuno forecast', meas: 'Measured', in: 'in', aria: 'Real data from a solar park: measured output and Nuno forecast up to two hours ahead, through the day' }
@@ -46,9 +46,11 @@
 
     function frame(k) {
       const n = ISS0 + k * 15;                                         // Ausgabezeitpunkt der Prognose
-      const past = MP.filter(([m]) => m <= n - 5), last = past[past.length - 1], now = last[1];
+      /* Messung wächst kontinuierlich bis „jetzt“ mit: letzter Punkt zwischen zwei Viertelstunden interpoliert */
+      const i0 = Math.min(MP.length - 2, Math.floor(n / D.step)), f0 = n / D.step - i0, now = MP[i0][1] * (1 - f0) + MP[i0 + 1][1] * f0;
+      const past = MP.slice(0, i0 + 1).concat(f0 > .02 ? [[n, now]] : []), last = [n, now];
       q('.k-act').setAttribute('d', smooth(past.map(([m, v]) => [X(m), Y(v)])));
-      const fp = [[X(last[0]), Y(now)]].concat(D.leads.map((l, j) => [X(n + l), Y(pred(k, j))]));
+      const fp = [[X(n), Y(now)]].concat(D.leads.map((l, j) => [X(n + l), Y(pred(k, j))]));
       q('.k-fc').setAttribute('d', smooth(fp));
       q('.k-fcp').innerHTML = fp.slice(1).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
       const nx = X(n);
@@ -78,12 +80,14 @@
       set('ramp', (r20 >= 0 ? '+' : '−') + Math.abs(r20).toFixed(0) + ' %');
     }
     const KMAX = D.fc.length - 1;
-    let k = 4; frame(RM ? 8 : k);
+    let k = 2; frame(RM ? 16 : k);
     if (RM) return;
     let vis = false; new IntersectionObserver(e => vis = e[0].isIntersecting).observe(el);
-    /* pro Viertelstunde kurz halten, dann weiterziehen */
-    let hold = 0;
-    (function loop() { if (vis) { if (hold > 0) hold--; else { const k0 = Math.floor(k); k += .012; if (Math.floor(k) !== k0) { k = Math.floor(k); hold = 70; } if (k > KMAX) { k = 0; hold = 70; } frame(k); } } requestAnimationFrame(loop); })();
+    /* gleichmäßig durch den Tag: eine Viertelstunde in 2,4 s; am Ende kurz stehen bleiben, dann von vorn */
+    const SPEED = 1 / 2400; let prev = 0, rest = 0;
+    (function loop(ts) { const dt = prev ? Math.min(64, ts - prev) : 0; prev = ts;
+      if (vis) { if (rest > 0) { rest -= dt; if (rest <= 0) k = 0; } else { k += dt * SPEED; if (k >= KMAX) { k = KMAX; rest = 2500; } } frame(k); }
+      requestAnimationFrame(loop); })(0);
   }
   document.querySelectorAll('[data-r6chart]').forEach(chart);
 })();

@@ -5,7 +5,7 @@
   const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const EN = (document.documentElement.lang || 'de').startsWith('en');
   const de = v => EN ? v.toFixed(1) : v.toFixed(1).replace('.', ',');
-  const TR = { 'Sonne verdeckt': 'Sun covered', 'Sonne frei': 'Sun clear', 'Sensor-Hub': 'Sensor hub', 'Leistung ': 'Output ', 'Netzknoten · ': 'Grid node · ', 'Netzanschluss': 'Grid connection', 'frei für den Speicher': 'free for the battery', 'PV-Einspeisung': 'PV feed-in', 'Zeit →': 'Time →' };
+  const TR = { 'Sonne verdeckt': 'Sun covered', 'Sonne frei': 'Sun clear', 'Wolke zieht auf': 'Cloud approaching', 'Sensor-Hub': 'Sensor hub', 'Leistung ': 'Output ', 'Netzknoten · ': 'Grid node · ', 'Netzanschluss': 'Grid connection', 'frei für den Speicher': 'free for the battery', 'PV-Einspeisung': 'PV feed-in', 'Zeit →': 'Time →' };
   const tr = t => EN ? (TR[t] || t) : t;
   const MAPS = {}; if (window.NUNO_CLOUDS) for (const k in NUNO_CLOUDS) { const m = NUNO_CLOUDS[k], b = atob(m.d), d = new Float32Array(b.length); for (let i = 0; i < b.length; i++) d[i] = b.charCodeAt(i) / 255; MAPS[k] = { w: m.w, h: m.h, r: m.r, d }; }
   function smp(k, u, v) {
@@ -17,11 +17,16 @@
   const cloud = (k, W, H, t, o) => { const cw = W * o.w, ch = cw * MAPS[k].r, x0 = -cw + (((t * o.v + o.ph) % 1 + 1) % 1) * (W + cw * 1.15), y0 = H * o.y - ch / 2; return (x, y) => smp(k, (x - x0) / cw, (y - y0) / ch); };
   const label = (ctx, s, x, y, c, al) => { ctx.font = '500 11px Inter,sans-serif'; ctx.textAlign = al || 'left'; ctx.fillStyle = c || '#77726a'; ctx.fillText(s, x, y); };
 
+  let cvS = 0;
   const MOTIF = {
     /* Wolke zieht vor die Sonne */
     wolke(t, W, H) {
       const s = Math.min(W, H) / 520, S = [W * .66, H * .5], A = cloud('a', W, H, t, { w: .6, v: .05, ph: .18, y: .5 }), B = cloud('b', W, H, t, { w: .32, v: .062, ph: .7, y: .14 });
-      const cv = Math.min(1, A(S[0], S[1]) * 1.7);
+      /* Abdeckung über Sonnenscheibe und einen Ring darum mitteln: die Sonne wird schwächer, während die Wolke heranzieht, statt auf einen Schlag auszugehen */
+      let acc = 0, wsum = 0;
+      for (const [r, w] of [[0, 3], [30, 2], [60, 1.4], [95, .8], [130, .4]]) for (let a = 0; a < (r ? 8 : 1); a++) { const x = S[0] + r * s * Math.cos(a * .785 + r), y = S[1] + r * s * Math.sin(a * .785 + r); acc += w * Math.max(A(x, y), B(x, y)); wsum += w; }
+      const raw = Math.min(1, 1.6 * acc / wsum);
+      cvS = RM ? raw : cvS + (raw - cvS) * .05; const cv = cvS;
       return {
         cell(x, y) {
           const dx = x - S[0], dy = y - S[1], q = dx * dx + dy * dy, d = Math.max(A(x, y), B(x, y));
@@ -33,7 +38,7 @@
           ctx.globalAlpha = 1 - cv; ctx.fillStyle = COL[2]; ctx.beginPath(); ctx.arc(S[0], S[1], 26 * s, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
           ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(S[0], S[1], 54 * s, 0, 6.283); ctx.stroke();
           ctx.beginPath(); for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180, r0 = 64 * s, r1 = (a % 45 ? 71 : 79) * s; ctx.moveTo(S[0] + r0 * Math.cos(r), S[1] + r0 * Math.sin(r)); ctx.lineTo(S[0] + r1 * Math.cos(r), S[1] + r1 * Math.sin(r)); } ctx.stroke();
-          label(ctx, cv > .5 ? tr('Sonne verdeckt') : tr('Sonne frei'), S[0] + 62 * s, S[1] - 50 * s, '#141312');
+          label(ctx, cv > .55 ? tr('Sonne verdeckt') : cv > .2 ? tr('Wolke zieht auf') : tr('Sonne frei'), S[0] + 62 * s, S[1] - 50 * s, '#141312');
         }
       };
     },
@@ -83,13 +88,20 @@
       };
     },
     /* das Logo als Raster */
-    logo(t, W, H) {
-      const s = Math.min(W, H) * .92 / 100, ox = W / 2 - 50 * s, oy = H / 2 - 50 * s, Cs = [[50, 38, 23, 4, 0], [67, 60, 22, 3, 2], [33, 62, 22, 2, 4]];
+    /* Logo: drei Kreise. Mit der Maus: die Kreise weichen aus und federn zurück, unter dem Zeiger wachsen die Punkte wie unter einer Lupe */
+    logo(t, W, H, P) {
+      const s = Math.min(W, H) * .92 / 100, ox = W / 2 - 50 * s, oy = H / 2 - 50 * s, a = P ? P.a : 0;
+      const Cs = [[50, 38, 23, 4, 0], [67, 60, 22, 3, 2], [33, 62, 22, 2, 4]].map(c => {
+        let cx = ox + c[0] * s, cy = oy + c[1] * s;
+        if (a > .001) { const dx = cx - P.x, dy = cy - P.y, d = Math.hypot(dx, dy) || 1, push = 16 * s * a * Math.exp(-(d * d) / (2 * (38 * s) ** 2)); cx += dx / d * push; cy += dy / d * push; }
+        return [cx, cy, c[2] * s * (1 + .035 * Math.sin(t * .5 + c[4])), c[3]];
+      });
       return {
         cell(x, y) {
           let best = 0, col = 0;
-          for (const c of Cs) { const r = c[2] * s * (1 + .035 * Math.sin(t * .5 + c[4])), d = ss(1.16, .5, Math.hypot(x - ox - c[0] * s, y - oy - c[1] * s) / r); if (d > best + .02) { best = d; col = c[3]; } }
-          return best > .04 ? [RMAX * Math.pow(best, .75), col] : [.8, 5];
+          for (const c of Cs) { const d = ss(1.16, .5, Math.hypot(x - c[0], y - c[1]) / c[2]); if (d > best + .02) { best = d; col = c[3]; } }
+          const lens = a > .001 ? 1 + .45 * a * Math.exp(-((x - P.x) ** 2 + (y - P.y) ** 2) / (2 * (16 * s) ** 2)) : 1;
+          return best > .04 ? [Math.min(SP * .5, RMAX * Math.pow(best, .75) * lens), col] : [.8 * lens, 5];
         }
       };
     }
@@ -98,9 +110,16 @@
   function mount(el) {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), make = MOTIF[el.dataset.raster] || MOTIF.wolke; el.appendChild(cv);
     let W = 0, H = 0, dpr = 1, vis = false, t = +(el.dataset.t || 0) || 40;
+    /* Mauszeiger, geglättet: P.a blendet die Wirkung beim Hineinfahren ein und beim Verlassen wieder aus */
+    const P = { x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0 };
+    if (!RM && el.dataset.raster === 'logo') {
+      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); P.tx = e.clientX - r.left; P.ty = e.clientY - r.top; if (!P.a) { P.x = P.tx; P.y = P.ty; } P.ta = 1; });
+      el.addEventListener('pointerleave', () => { P.ta = 0; });
+    }
     function size() { const r = el.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; }
     function draw() {
-      const m = make(t, W, H), buf = [[], [], [], [], [], []];
+      P.x += (P.tx - P.x) * .18; P.y += (P.ty - P.y) * .18; P.a += (P.ta - P.a) * .08; if (P.a < .002) P.a = 0;
+      const m = make(t, W, H, P), buf = [[], [], [], [], [], []];
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); m.before && m.before(ctx);
       for (let j = 0, y = ROW / 2; y < H; j++, y = ROW / 2 + j * ROW) for (let x = SP / 2 + (j & 1) * SP / 2; x < W; x += SP) { const c = m.cell(x, y); if (c[1]) buf[c[1]].push(x, y, c[0]); }
       for (let k = 1; k < 6; k++) { const b = buf[k]; if (!b.length) continue; ctx.fillStyle = COL[k]; ctx.beginPath(); for (let i = 0; i < b.length; i += 3) { ctx.moveTo(b[i] + b[i + 2], b[i + 1]); ctx.arc(b[i], b[i + 1], b[i + 2], 0, 6.283); } ctx.fill(); }

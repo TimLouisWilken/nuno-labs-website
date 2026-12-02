@@ -54,3 +54,13 @@ Abgeleitete Dateien
   wolke-a.png, wolke-c.png, himmel.jpg: aus wolke-sonne.jpg freigestellt bzw. retuschiert (Wolken entfernt, Sonne durch Spiegelung ergänzt).
   wolke-b.png: aus cumulus.jpg freigestellt.
   Diese Bearbeitungen stehen unter derselben Lizenz wie das jeweilige Ausgangsbild.
+
+gewitterwolke-licht.jpg – Unsplash, https://unsplash.com/photos/-bSucp2nUdQ (Unsplash-Lizenz)
+sonne-dunkle-wolken.jpg – Unsplash, https://unsplash.com/photos/Uvaz8IGJ_7w (Unsplash-Lizenz)
+modulreihen-dunkel.jpg – Unsplash, https://unsplash.com/photos/dCx2xFuPWks (Unsplash-Lizenz)
+sturmwolken.jpg – Unsplash, https://unsplash.com/photos/ZfRMc1_RUuA (Unsplash-Lizenz)
+park-landschaft.jpg – Unsplash, https://unsplash.com/photos/IwY-27ceRCA (Unsplash-Lizenz)
+strommasten-waldrand.jpg – Unsplash, https://unsplash.com/photos/gQ-bSXIP0xU (Unsplash-Lizenz)
+park-unter-wolken.jpg – Unsplash, https://unsplash.com/photos/PRJDZIHKNzU (Unsplash-Lizenz)
+wolkendecke-grau.jpg – Unsplash, https://unsplash.com/photos/tJzAUeNygwA (Unsplash-Lizenz)
+felder-himmel.jpg – Unsplash, https://unsplash.com/photos/46oA1ahp6jo (Unsplash-Lizenz)
