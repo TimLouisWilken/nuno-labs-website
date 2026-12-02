@@ -60,7 +60,7 @@
 .hint{position:absolute;right:clamp(18px,2.6vw,38px);top:84px;z-index:5;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:opacity .4s;display:flex;gap:10px;align-items:center}
 .hint::after{content:"";width:1px;height:26px;background:var(--ink);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(8px)}}
 
-.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}
+.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}.fcs-gap{padding-bottom:0}
 .fcs-h{max-width:1120px;margin:0 auto clamp(30px,5vh,52px)}
 .fcs-h small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fcs-h h2{font-size:clamp(23px,2.2vw,32px);font-weight:500;letter-spacing:-.022em;line-height:1.15;margin:0;max-width:16em}
@@ -151,6 +151,14 @@
     <div data-reveal style="--d:.16s"><div class="ph"><img src="assets/img/modulreihen-dunkel.jpg" alt="Modulreihen eines Solarparks" loading="lazy" style="object-position:50% 50%"></div><small>Prognose</small><h3>Die Zahl kommt dort an, wo Sie entscheiden.</h3><p>Leistung je Viertelstunde, bis zwei Stunden voraus, per API in Ihr Handels- oder Leitsystem.</p></div>
   </div>
   <a class="more" href="technik.html" data-reveal>Mehr zur Technik</a>
+  <section class="fcs fcs-gap">
+    <div class="fcs-h"><h2 data-reveal>So sieht eine herkömmliche Prognose an einem wolkigen Tag aus.</h2></div>
+    <div class="fcs-b"><div class="instr" data-reveal>
+      <div class="i-top"><span>Solarpark · ein Tag mit Quellwolken</span><span>Leistung je Viertelstunde</span></div>
+      <div data-r6gap></div>
+      <div class="i-key" style="display:flex"><span>Gemessen</span><span class="g">Herkömmliche Prognose</span><span class="gp">Abweichung, bezahlt als Ausgleichsenergie</span></div>
+    </div><p class="note">Echter Tag eines Solarparks mit herkömmlicher Prognose · Leistung in % der Tagesspitze</p></div>
+  </section>
   <section class="fcs">
     <div class="fcs-h"><h2 data-reveal>Ein echter Tag an einem echten Park.</h2></div>
     <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
@@ -301,6 +309,6 @@
   addEventListener('resize', fit); fit(); loop();
 })();
 </script>
-<script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/m1-beispiel.js"></script><script src="assets/r6chart.js"></script>
+<script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/m1-beispiel.js"></script><script src="assets/r6chart.js"></script><script src="assets/r6gap.js"></script>
 </body>
 </html>

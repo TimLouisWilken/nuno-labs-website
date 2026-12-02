@@ -59,7 +59,7 @@
 .hint{position:absolute;right:clamp(18px,2.6vw,38px);top:84px;z-index:5;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:opacity .4s;display:flex;gap:10px;align-items:center}
 .hint::after{content:"";width:1px;height:26px;background:var(--ink);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(8px)}}
 
-.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}
+.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}.fcs-gap{padding-bottom:0}
 .fcs-h{max-width:1120px;margin:0 auto clamp(30px,5vh,52px)}
 .fcs-h small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fcs-h h2{font-size:clamp(23px,2.2vw,32px);font-weight:500;letter-spacing:-.022em;line-height:1.15;margin:0;max-width:16em}
@@ -150,6 +150,14 @@
     <div data-reveal style="--d:.16s"><div class="ph"><img src="../assets/img/modulreihen-dunkel.jpg" alt="Module rows of a solar park" loading="lazy" style="object-position:50% 50%"></div><small>Forecast</small><h3>The number lands where you make decisions.</h3><p>Output per quarter hour, up to two hours ahead, via API into your trading or control system.</p></div>
   </div>
   <a class="more" href="technik.html" data-reveal>More on the technology</a>
+  <section class="fcs fcs-gap">
+    <div class="fcs-h"><h2 data-reveal>This is what a conventional forecast looks like on a cloudy day.</h2></div>
+    <div class="fcs-b"><div class="instr" data-reveal>
+      <div class="i-top"><span>Solar park · a day with cumulus clouds</span><span>Output per quarter hour</span></div>
+      <div data-r6gap></div>
+      <div class="i-key" style="display:flex"><span>Measured</span><span class="g">Conventional forecast</span><span class="gp">Imbalance, paid as balancing energy</span></div>
+    </div><p class="note">A real day at a solar park with a conventional forecast · output in % of the daily peak</p></div>
+  </section>
   <section class="fcs">
     <div class="fcs-h"><h2 data-reveal>A real day at a real park.</h2></div>
     <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
@@ -300,6 +308,6 @@
   addEventListener('resize', fit); fit(); loop();
 })();
 </script>
-<script src="../assets/raster.js"></script><script src="../assets/nuno.js"></script><script src="../assets/m1-beispiel.js"></script><script src="../assets/r6chart.js"></script>
+<script src="../assets/raster.js"></script><script src="../assets/nuno.js"></script><script src="../assets/m1-beispiel.js"></script><script src="../assets/r6chart.js"></script><script src="../assets/r6gap.js"></script>
 </body>
 </html>
