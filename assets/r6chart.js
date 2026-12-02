@@ -4,7 +4,7 @@
 (function () {
   const D = window.NUNO_M1; if (!D) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T0 = 7 * 60, N = (D.meas.length - 1) * D.step, YM = 70;        // 07:00 bis 16:00, Minuten
+  const T0 = 7 * 60, N = (D.meas.length - 1) * D.step, YM = 60;        // 07:00 bis 16:00, Minuten
   const ISS0 = 55;                                                    // erste Prognose 07:55
   const EN = (document.documentElement.lang || 'de').startsWith('en');
   const TX = EN ? { now: 'Now', fc: 'Nuno forecast', meas: 'Measured', in: 'in', aria: 'Real data from a solar park: measured output and Nuno forecast up to two hours ahead, through the day' }
@@ -80,7 +80,7 @@
       set('ramp', (r20 >= 0 ? '+' : '−') + Math.abs(r20).toFixed(0) + ' %');
     }
     const KMAX = D.fc.length - 1;
-    let k = 2; frame(RM ? 8 : k);
+    let k = 2; frame(RM ? 16 : k);
     if (RM) return;
     let vis = false; new IntersectionObserver(e => vis = e[0].isIntersecting).observe(el);
     /* gleichmäßig durch den Tag: eine Viertelstunde in 2,4 s; am Ende kurz stehen bleiben, dann von vorn */
