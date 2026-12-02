@@ -5,7 +5,7 @@
   const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const EN = (document.documentElement.lang || 'de').startsWith('en');
   const de = v => EN ? v.toFixed(1) : v.toFixed(1).replace('.', ',');
-  const TR = { 'Sonne verdeckt': 'Sun covered', 'Sonne frei': 'Sun clear', 'Sensor-Hub': 'Sensor hub', 'Leistung ': 'Output ', 'Netzknoten · ': 'Grid node · ', 'Netzanschluss': 'Grid connection', 'frei für den Speicher': 'free for the battery', 'PV-Einspeisung': 'PV feed-in', 'Zeit →': 'Time →' };
+  const TR = { 'Sonne verdeckt': 'Sun covered', 'Sonne frei': 'Sun clear', 'Wolke zieht auf': 'Cloud approaching', 'Sensor-Hub': 'Sensor hub', 'Leistung ': 'Output ', 'Netzknoten · ': 'Grid node · ', 'Netzanschluss': 'Grid connection', 'frei für den Speicher': 'free for the battery', 'PV-Einspeisung': 'PV feed-in', 'Zeit →': 'Time →' };
   const tr = t => EN ? (TR[t] || t) : t;
   const MAPS = {}; if (window.NUNO_CLOUDS) for (const k in NUNO_CLOUDS) { const m = NUNO_CLOUDS[k], b = atob(m.d), d = new Float32Array(b.length); for (let i = 0; i < b.length; i++) d[i] = b.charCodeAt(i) / 255; MAPS[k] = { w: m.w, h: m.h, r: m.r, d }; }
   function smp(k, u, v) {
@@ -17,11 +17,16 @@
   const cloud = (k, W, H, t, o) => { const cw = W * o.w, ch = cw * MAPS[k].r, x0 = -cw + (((t * o.v + o.ph) % 1 + 1) % 1) * (W + cw * 1.15), y0 = H * o.y - ch / 2; return (x, y) => smp(k, (x - x0) / cw, (y - y0) / ch); };
   const label = (ctx, s, x, y, c, al) => { ctx.font = '500 11px Inter,sans-serif'; ctx.textAlign = al || 'left'; ctx.fillStyle = c || '#77726a'; ctx.fillText(s, x, y); };
 
+  let cvS = 0;
   const MOTIF = {
     /* Wolke zieht vor die Sonne */
     wolke(t, W, H) {
       const s = Math.min(W, H) / 520, S = [W * .66, H * .5], A = cloud('a', W, H, t, { w: .6, v: .05, ph: .18, y: .5 }), B = cloud('b', W, H, t, { w: .32, v: .062, ph: .7, y: .14 });
-      const cv = Math.min(1, A(S[0], S[1]) * 1.7);
+      /* Abdeckung über Sonnenscheibe und einen Ring darum mitteln: die Sonne wird schwächer, während die Wolke heranzieht, statt auf einen Schlag auszugehen */
+      let acc = 0, wsum = 0;
+      for (const [r, w] of [[0, 3], [30, 2], [60, 1.4], [95, .8], [130, .4]]) for (let a = 0; a < (r ? 8 : 1); a++) { const x = S[0] + r * s * Math.cos(a * .785 + r), y = S[1] + r * s * Math.sin(a * .785 + r); acc += w * Math.max(A(x, y), B(x, y)); wsum += w; }
+      const raw = Math.min(1, 1.6 * acc / wsum);
+      cvS = RM ? raw : cvS + (raw - cvS) * .05; const cv = cvS;
       return {
         cell(x, y) {
           const dx = x - S[0], dy = y - S[1], q = dx * dx + dy * dy, d = Math.max(A(x, y), B(x, y));
@@ -33,7 +38,7 @@
           ctx.globalAlpha = 1 - cv; ctx.fillStyle = COL[2]; ctx.beginPath(); ctx.arc(S[0], S[1], 26 * s, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
           ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(S[0], S[1], 54 * s, 0, 6.283); ctx.stroke();
           ctx.beginPath(); for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180, r0 = 64 * s, r1 = (a % 45 ? 71 : 79) * s; ctx.moveTo(S[0] + r0 * Math.cos(r), S[1] + r0 * Math.sin(r)); ctx.lineTo(S[0] + r1 * Math.cos(r), S[1] + r1 * Math.sin(r)); } ctx.stroke();
-          label(ctx, cv > .5 ? tr('Sonne verdeckt') : tr('Sonne frei'), S[0] + 62 * s, S[1] - 50 * s, '#141312');
+          label(ctx, cv > .55 ? tr('Sonne verdeckt') : cv > .2 ? tr('Wolke zieht auf') : tr('Sonne frei'), S[0] + 62 * s, S[1] - 50 * s, '#141312');
         }
       };
     },
