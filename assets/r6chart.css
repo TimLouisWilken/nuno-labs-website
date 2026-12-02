@@ -1,5 +1,5 @@
 /* Nuno Labs – R6 „Raster“: Prognose-Diagramm als Messschrieb */
-:root{--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root{--mono:Inter,ui-sans-serif,system-ui,sans-serif}
 .instr{border-top:1px solid var(--ink);font-variant-numeric:tabular-nums}
 .i-top{display:flex;flex-wrap:wrap;gap:6px 26px;padding:10px 0 18px;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .i-top span:first-child{color:var(--ink);margin-right:auto}.i-top b{font-weight:500;color:var(--ink)}

@@ -1,5 +1,5 @@
 /* Nuno Labs – R6 „Raster“: gemeinsame Gestaltung der Unterseiten */
-:root{--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--bg:#f3f0ea;--ink:#141312;--muted:#77726a;--line:rgba(20,19,18,.16);--accent:#F26938;--card:#fbf9f5}
+:root{--mono:Inter,ui-sans-serif,system-ui,sans-serif;--bg:#F0F1F5;--ink:#141312;--muted:#6E717A;--line:rgba(20,19,18,.16);--accent:#F26938;--card:#FFFFFF}
 .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,3vw,44px)}
 h1,h2,h3{font-weight:500;letter-spacing:-.022em;line-height:1.14;margin:0;text-wrap:balance}
 .lab{font-family:var(--mono);font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);display:block;font-variant-numeric:tabular-nums}

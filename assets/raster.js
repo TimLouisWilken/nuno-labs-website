@@ -62,7 +62,7 @@
           return sh(x, y) > .18 ? [1.7, 5] : [.8, 5];
         },
         after(ctx) {
-          ctx.fillStyle = '#f3f0ea'; ctx.beginPath(); ctx.arc(hub[0], hub[1], 22, 0, 6.283); ctx.fill(); ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hub[0], hub[1], 14, 0, 6.283); ctx.stroke(); ctx.fillStyle = COL[2]; ctx.beginPath(); ctx.arc(hub[0], hub[1], 5, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#F0F1F5'; ctx.beginPath(); ctx.arc(hub[0], hub[1], 22, 0, 6.283); ctx.fill(); ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hub[0], hub[1], 14, 0, 6.283); ctx.stroke(); ctx.fillStyle = COL[2]; ctx.beginPath(); ctx.arc(hub[0], hub[1], 5, 0, 6.283); ctx.fill();
           let tot = 0; P.forEach((p, i) => { const v = p[2] * (1 - .7 * sh(p[0], p[1])); tot += v; label(ctx, 'Park ' + 'ABCDE'[i] + ' · ' + de(v) + ' MW', p[0], p[1] + R + 16, '#141312', 'center'); });
           label(ctx, 'Netzknoten · ' + de(tot) + ' MW', hub[0], hub[1] + 38, '#F26938', 'center');
         }
