@@ -11,7 +11,9 @@
 <style>
 :root{--bg:#F0F1F5;--ink:#141312;--muted:#6E717A;--line:rgba(20,19,18,.16);--accent:#F26938;--card:#FFFFFF}
 .story{position:relative;height:560vh}
-.stage{position:sticky;top:0;height:100vh;min-height:560px;overflow:hidden;background:var(--bg)}
+/* Szene als eingesetzte Fläche mit leicht runden Ecken; Grau der Titelfolie aus dem Pitch-Deck */
+.stage{--bg:#E0E2E6;position:sticky;top:10px;height:calc(100vh - 20px);min-height:540px;margin:10px;border-radius:8px;overflow:hidden;background:var(--bg)}
+@media(max-width:620px){.stage{top:6px;margin:6px;height:calc(100vh - 12px);border-radius:6px}}
 .world{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%}
 .world canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .world>svg{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
