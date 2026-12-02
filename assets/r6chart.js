@@ -53,7 +53,7 @@
       q('.k-act').setAttribute('d', smooth(past.map(([m, v]) => [X(m), Y(v)])));
       const fp = [[X(n), Y(now)]].concat(D.leads.map((l, j) => [X(n + l), Y(pred(k, j))]));
       q('.k-fc').setAttribute('d', smooth(fp));
-      q('.k-fcp').innerHTML = fp.slice(1).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
+      q('.k-fcp').innerHTML = fp.slice(1).filter((p, j) => D.leads[j] % 15 === 0).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
       const nx = X(n);
       q('.k-now').setAttribute('x1', nx); q('.k-now').setAttribute('x2', nx);
       const nl = q('.k-nowlab'); nl.textContent = TX.now + ' ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
@@ -77,7 +77,7 @@
       /* Ablesetabelle */
       set('time', hhmm(T0 + n)); set('now', de(now) + ' %');
       COLS.forEach(([l, j]) => set('p' + l, de(pred(k, j)) + ' %'));
-      const r20 = (pred(k, 1) - now) / now * 100;
+      const r20 = (pred(k, Math.max(0, D.leads.indexOf(15))) - now) / now * 100;
       set('ramp', (r20 >= 0 ? '+' : '−') + Math.abs(r20).toFixed(0) + ' %');
     }
     const KMAX = D.fc.length - 1;

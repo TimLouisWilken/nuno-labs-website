@@ -59,7 +59,7 @@
 .hint{position:absolute;right:clamp(18px,2.6vw,38px);top:84px;z-index:5;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:opacity .4s;display:flex;gap:10px;align-items:center}
 .hint::after{content:"";width:1px;height:26px;background:var(--ink);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(8px)}}
 
-.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}
+.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}.fcs-gap{padding-bottom:0}
 .fcs-h{max-width:1120px;margin:0 auto clamp(30px,5vh,52px)}
 .fcs-h small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fcs-h h2{font-size:clamp(23px,2.2vw,32px);font-weight:500;letter-spacing:-.022em;line-height:1.15;margin:0;max-width:16em}
@@ -148,20 +148,28 @@
     <div data-reveal style="--d:.16s"><div class="ph"><img src="assets/img/modulreihen-dunkel.jpg" alt="Modulreihen eines Solarparks" loading="lazy" style="object-position:50% 50%"></div><small>Prognose</small><h3>Die Zahl kommt dort an, wo Sie entscheiden.</h3><p>Leistung je Viertelstunde, bis zwei Stunden voraus, per API in Ihr Handels- oder Leitsystem.</p></div>
   </div>
   <a class="more" href="r6-technik.html" data-reveal>Mehr zur Technik</a>
+  <section class="fcs fcs-gap">
+    <div class="fcs-h"><h2 data-reveal>Wo eine herkömmliche Prognose glättet, folgt Nuno den Wolken.</h2></div>
+    <div class="fcs-b"><div class="instr" data-reveal>
+      <div class="i-top"><span>Solarpark · 6. Mai 2026</span><span>Leistung je Viertelstunde</span></div>
+      <div data-r6gap></div>
+      <div class="i-key" style="display:flex"><span class="ma">Gemessen</span><span class="g">Herkömmliche Prognose</span><span class="nu">Nuno</span></div>
+    </div><p class="note">Echter Tag eines Solarparks · Leistung in % der Anlagenleistung</p></div>
+  </section>
   <section class="fcs">
     <div class="fcs-h"><h2 data-reveal>Ein echter Tag an einem echten Park.</h2></div>
     <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
-    <div class="i-top"><span>Solarpark in Süddeutschland · 15. November 2026</span><span>Prognose von <b data-out="time">09:55</b></span><span>Bis 2 h voraus</span></div>
+    <div class="i-top"><span>Solarpark in Süddeutschland · 11. September 2026</span><span>Prognose von <b data-out="time">07:15</b></span><span>Bis 2 h voraus</span></div>
     <div data-r6chart></div>
     <div class="i-key"><span>Gemessen</span><span class="f">Nuno-Prognose</span><span class="l">Später gemessen</span></div>
-    <table class="i-ro"><tr><th>Jetzt</th><th>+20 min</th><th>+50 min</th><th>+80 min</th><th>+110 min</th><th>Rampe 20 min</th></tr>
-    <tr><td data-out="now">–</td><td class="fc" data-out="p20">–</td><td class="fc" data-out="p50">–</td><td class="fc" data-out="p80">–</td><td class="fc" data-out="p110">–</td><td class="fc" data-out="ramp">–</td></tr></table>
-  </div><p class="note">Echte Daten · Messung und Nuno-Prognose eines Solarparks, so wie sie zum jeweiligen Zeitpunkt ausgeliefert wurde · Leistung in % der Anlagenleistung</p></div>
+    <table class="i-ro"><tr><th>Jetzt</th><th>+15 min</th><th>+30 min</th><th>+1 h</th><th>+2 h</th><th>Rampe 15 min</th></tr>
+    <tr><td data-out="now">–</td><td class="fc" data-out="p15">–</td><td class="fc" data-out="p30">–</td><td class="fc" data-out="p60">–</td><td class="fc" data-out="p120">–</td><td class="fc" data-out="ramp">–</td></tr></table>
+  </div><p class="note">Gemessene Leistung eines Solarparks · Prognose zur Veranschaulichung simuliert · Leistung in % der Anlagenleistung</p></div>
   </section>
   <figure class="band"><div class="ph"><img src="assets/img/felder-himmel.jpg" alt="Felder unter weitem Wolkenhimmel" loading="lazy" style="object-position:50% 55%"></div></figure>
   <section class="sol" id="loesungen"><h2 data-reveal>Wo die nächsten zwei Stunden zählen.</h2><div><a class="lrow" href="r6-direktvermarkter.html" data-reveal><small>Handel</small><h3>Direktvermarkter</h3><p>Handeln Sie die Rampe, statt sie als Ausgleichsenergie zu bezahlen.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="r6-anlagenbetreiber.html" data-reveal><small>Erzeugung</small><h3>Anlagenbetreiber</h3><p>Derselbe Park, besser prognostiziert, besser vermarktet.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="r6-netzbetreiber.html" data-reveal><small>Netz</small><h3>Netzbetreiber</h3><p>Die Einspeisung der nächsten zwei Stunden, Park für Park.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="r6-batteriespeicher.html" data-reveal><small>Speicher</small><h3>Batteriespeicher Co-Location</h3><p>Co-Location fahren, als wüssten Sie, was die Sonne vorhat.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="r6-batteriespeicher-fca.html" data-reveal><small>FCA</small><h3>Batteriespeicher FCA</h3><p>Das Leistungsband hängt an der Einstrahlung. Wir sagen sie voraus.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
   <section class="end"><h2>Sehen Sie die Prognose an einem Ihrer eigenen Parks.</h2><a class="btn" href="r6-kontakt.html">Demo anfragen</a></section>
-  <footer class="foot"><span>Nuno Labs</span><a href="r6-technik.html">Technik</a><a href="r6-team.html">Team</a><a href="r6-karriere.html">Karriere</a><a href="mailto:hello@nuno-labs.de">hello@nuno-labs.de</a><a href="https://www.linkedin.com/company/108688273/">LinkedIn</a><a href="https://nuno-labs.de/impressum">Impressum</a></footer>
+  <footer class="foot"><span>Nuno Labs</span><a href="r6-technik.html">Technik</a><a href="r6-team.html">Team</a><a href="r6-karriere.html">Karriere</a><a href="mailto:hello@nuno-labs.de">hello@nuno-labs.de</a><a href="https://www.linkedin.com/company/108688273/">LinkedIn</a><a href="r6-impressum.html">Impressum</a><a href="r6-datenschutz.html">Datenschutz</a><a href="r6-impressum.html#bildnachweise">Bildquellen</a></footer>
 </div>
 
 <script src="assets/halftone-clouds.js"></script>
@@ -298,6 +306,6 @@
   addEventListener('resize', fit); fit(); loop();
 })();
 </script>
-<script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/m1-beispiel.js"></script><script src="assets/r6chart.js"></script>
+<script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/m1-beispiel.js"></script><script src="assets/r6chart.js"></script><script src="assets/r6gap.js"></script>
 </body>
 </html>

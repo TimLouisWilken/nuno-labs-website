@@ -4,8 +4,9 @@
 (function () {
   const D = window.NUNO_M1; if (!D) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T0 = 7 * 60, N = (D.meas.length - 1) * D.step, YM = 60;        // 07:00 bis 16:00, Minuten
-  const ISS0 = 55;                                                    // erste Prognose 07:55
+  /* Takt und Achsen kommen aus den Daten: Messung alle D.step min ab D.t0, Prognose alle D.istep min ab D.issue0, Vorläufe D.leads */
+  const T0 = D.t0 ?? 7 * 60, N = (D.meas.length - 1) * D.step, YM = D.ym || 60;
+  const ISS0 = D.issue0 ?? 55, ISTEP = D.istep || 15, COLS = D.cols || [[20, 1], [50, 3], [80, 5], [110, 7]];
   const EN = (document.documentElement.lang || 'de').startsWith('en');
   const TX = EN ? { now: 'Now', fc: 'Nuno forecast', meas: 'Measured', in: 'in', aria: 'Real data from a solar park: measured output and Nuno forecast up to two hours ahead, through the day' }
                 : { now: 'Jetzt', fc: 'Nuno-Prognose', meas: 'Gemessen', in: 'in', aria: 'Echte Daten eines Solarparks: gemessene Leistung und Nuno-Prognose bis zwei Stunden voraus, im Tagesverlauf' };
@@ -45,14 +46,14 @@
     const pred = (k, j) => { const a = D.fc[Math.floor(k)], b = D.fc[Math.min(D.fc.length - 1, Math.floor(k) + 1)], f = k - Math.floor(k); return a[j] * (1 - f) + b[j] * f; };
 
     function frame(k) {
-      const n = ISS0 + k * 15;                                         // Ausgabezeitpunkt der Prognose
+      const n = ISS0 + k * ISTEP;                                         // Ausgabezeitpunkt der Prognose
       /* Messung wächst kontinuierlich bis „jetzt“ mit: letzter Punkt zwischen zwei Viertelstunden interpoliert */
       const i0 = Math.min(MP.length - 2, Math.floor(n / D.step)), f0 = n / D.step - i0, now = MP[i0][1] * (1 - f0) + MP[i0 + 1][1] * f0;
       const past = MP.slice(0, i0 + 1).concat(f0 > .02 ? [[n, now]] : []), last = [n, now];
       q('.k-act').setAttribute('d', smooth(past.map(([m, v]) => [X(m), Y(v)])));
       const fp = [[X(n), Y(now)]].concat(D.leads.map((l, j) => [X(n + l), Y(pred(k, j))]));
       q('.k-fc').setAttribute('d', smooth(fp));
-      q('.k-fcp').innerHTML = fp.slice(1).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
+      q('.k-fcp').innerHTML = fp.slice(1).filter((p, j) => D.leads[j] % 15 === 0).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
       const nx = X(n);
       q('.k-now').setAttribute('x1', nx); q('.k-now').setAttribute('x2', nx);
       const nl = q('.k-nowlab'); nl.textContent = TX.now + ' ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
@@ -75,16 +76,16 @@
       } else ef.style.display = ea.style.display = 'none';
       /* Ablesetabelle */
       set('time', hhmm(T0 + n)); set('now', de(now) + ' %');
-      [[20, 1], [50, 3], [80, 5], [110, 7]].forEach(([l, j]) => set('p' + l, de(pred(k, j)) + ' %'));
-      const r20 = (pred(k, 1) - now) / now * 100;
+      COLS.forEach(([l, j]) => set('p' + l, de(pred(k, j)) + ' %'));
+      const r20 = (pred(k, Math.max(0, D.leads.indexOf(15))) - now) / now * 100;
       set('ramp', (r20 >= 0 ? '+' : '−') + Math.abs(r20).toFixed(0) + ' %');
     }
     const KMAX = D.fc.length - 1;
-    let k = 2; frame(RM ? 16 : k);
+    let k = 2; frame(RM ? (D.rm ?? 16) : k);
     if (RM) return;
     let vis = false; new IntersectionObserver(e => vis = e[0].isIntersecting).observe(el);
     /* gleichmäßig durch den Tag: eine Viertelstunde in 2,4 s; am Ende kurz stehen bleiben, dann von vorn */
-    const SPEED = 1 / 2400; let prev = 0, rest = 0;
+    const SPEED = 1 / (2400 * ISTEP / 15); let prev = 0, rest = 0;
     (function loop(ts) { const dt = prev ? Math.min(64, ts - prev) : 0; prev = ts;
       if (vis) { if (rest > 0) { rest -= dt; if (rest <= 0) k = 0; } else { k += dt * SPEED; if (k >= KMAX) { k = KMAX; rest = 2500; } } frame(k); }
       requestAnimationFrame(loop); })(0);
