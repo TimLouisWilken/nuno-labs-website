@@ -60,10 +60,10 @@
 .hint::after{content:"";width:1px;height:26px;background:var(--ink);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(8px)}}
 
 .fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}
-.fcs-h{display:grid;grid-template-columns:200px minmax(0,1fr);gap:30px;border-top:1px solid var(--ink);padding-top:16px;margin-bottom:clamp(30px,5vh,52px)}
+.fcs-h{max-width:1120px;margin:0 auto clamp(30px,5vh,52px)}
 .fcs-h small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fcs-h h2{font-size:clamp(23px,2.2vw,32px);font-weight:500;letter-spacing:-.022em;line-height:1.15;margin:0;max-width:16em}
-.fcs-b{margin-left:230px}
+.fcs-b{max-width:1120px;margin:0 auto}
 .product{background:var(--card);border-radius:10px;box-shadow:0 0 0 1px var(--line);overflow:hidden;font-variant-numeric:tabular-nums}
 .p-top{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}.p-top strong{color:var(--ink);font-weight:500}
 .p-body{display:grid;grid-template-columns:1fr 230px}.p-chart{padding:22px 20px 12px}
@@ -102,7 +102,7 @@
 .copy small,.fcs-h small,.three small,.lrow small,.hud header>span,.hud footer{font-size:11px}
 .say h2 em{font-style:normal;color:var(--muted)}
 .hud header b{font-size:24px!important;letter-spacing:-.02em!important}.hud footer span::before{height:0!important;border-top:1.5px solid var(--ink)}.hud footer span+span::before{border-color:var(--accent)}.hud footer .bnd::before{height:9px!important;border-top:0!important;background:var(--accent)!important;opacity:.35}
-.three .ph::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.32;pointer-events:none}.three .ph img{filter:saturate(.92) contrast(1.03)}
+.three .ph::after,.band .ph::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.32;pointer-events:none}.three .ph img,.band .ph img{filter:saturate(.92) contrast(1.03)}
 </style>
 <style>.nav>a.lang.lang{display:inline-block;color:var(--muted);font-size:13px;letter-spacing:.04em}.nav>a.lang.lang:hover{color:var(--ink)}</style>
 </head>
@@ -151,7 +151,7 @@
   </div>
   <a class="more" href="technik.html" data-reveal>More on the technology</a>
   <section class="fcs">
-    <div class="fcs-h"><small data-reveal>The forecast</small><h2 data-reveal>A real day at a real park.</h2></div>
+    <div class="fcs-h"><h2 data-reveal>A real day at a real park.</h2></div>
     <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
     <div class="i-top"><span>Solar park in southern Germany · 15 November 2026</span><span>Forecast from <b data-out="time">09:55</b></span><span>Up to 2 h ahead</span></div>
     <div data-r6chart></div>
@@ -160,7 +160,7 @@
     <tr><td data-out="now">–</td><td class="fc" data-out="p20">–</td><td class="fc" data-out="p50">–</td><td class="fc" data-out="p80">–</td><td class="fc" data-out="p110">–</td><td class="fc" data-out="ramp">–</td></tr></table>
   </div><p class="note">Real data · measurement and Nuno forecast for one solar park, as delivered at each point in time · output in % of installed capacity</p></div>
   </section>
-  <figure class="band"><div class="ph"><img src="../assets/img/park-felder.jpg" alt="Solar park between fields, from the air" loading="lazy" style="object-position:50% 62%"></div></figure>
+  <figure class="band"><div class="ph"><img src="../assets/img/felder-himmel.jpg" alt="Fields under a wide cloudy sky" loading="lazy" style="object-position:50% 55%"></div></figure>
   <section class="sol" id="loesungen"><h2 data-reveal>Trading, generation, grid or storage: everyone wants to know what the sun is about to deliver.</h2><div><a class="lrow" href="direktvermarkter.html" data-reveal><small>Trading</small><h3>Direct marketers</h3><p>Trade the ramp instead of paying for it as balancing energy.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="anlagenbetreiber.html" data-reveal><small>Generation</small><h3>Plant operators</h3><p>The same park, better forecast, better marketed.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="netzbetreiber.html" data-reveal><small>Grid</small><h3>Grid operators</h3><p>The feed-in of the next two hours, park by park.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="batteriespeicher.html" data-reveal><small>Storage</small><h3>Battery storage: co-location</h3><p>Run co-location as if you knew what the sun is about to do.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="batteriespeicher-fca.html" data-reveal><small>Flexible connection</small><h3>Battery storage: flexible connection</h3><p>The power band depends on irradiance. We forecast it.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
   <section class="end"><h2>See the forecast for one of your own parks.</h2><a class="btn" href="mailto:hello@nuno-labs.de">Request a demo</a></section>
   <footer class="foot"><span>Nuno Labs</span><a href="technik.html">Technology</a><a href="team.html">Team</a><a href="karriere.html">Careers</a><a href="mailto:hello@nuno-labs.de">hello@nuno-labs.de</a><a href="https://www.linkedin.com/company/108688273/">LinkedIn</a><a href="https://nuno-labs.de/impressum">Legal notice</a></footer>
