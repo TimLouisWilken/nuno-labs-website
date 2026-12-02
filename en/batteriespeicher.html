@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battery storage – Nuno Labs</title>
+<link rel="icon" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/r6.css"><link rel="stylesheet" href="../assets/r6chart.css">
+<style>.nav>a.lang.lang{display:inline-block;color:var(--muted);font-size:13px;letter-spacing:.04em}.nav>a.lang.lang:hover{color:var(--ink)}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="lb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs></svg>
+<div class="wrap">
+<header class="nav">
+  <a class="brand" href="index.html"><svg viewBox="0 0 100 100"><g filter="url(#lb)"><circle cx="33" cy="62" r="22" fill="#F26938"/><circle cx="67" cy="60" r="22" fill="#0097B2"/><circle cx="50" cy="38" r="23" fill="#F38D03"/></g></svg>Nuno Labs</a>
+  <a class="" href="technik.html">Technology</a>
+  <div class="dd" tabindex="0"><span class="cur">Solutions</span><div><a href="direktvermarkter.html">Direct marketers</a><a href="anlagenbetreiber.html">Plant operators</a><a href="netzbetreiber.html">Grid operators</a><a href="batteriespeicher.html">Battery storage</a></div></div>
+  <a class="" href="team.html">Team</a><a class="" href="karriere.html">Careers</a>
+  <a class="lang" href="../batteriespeicher.html" hreflang="de">DE</a>
+  <a class="cta" href="mailto:hello@nuno-labs.de">Request a demo</a>
+  <details class="mm"><summary>Menu</summary><div><a href="technik.html">Technology</a><a href="direktvermarkter.html">Direct marketers</a><a href="anlagenbetreiber.html">Plant operators</a><a href="netzbetreiber.html">Grid operators</a><a href="batteriespeicher.html">Battery storage</a><a href="team.html">Team</a><a href="karriere.html">Careers</a><a href="../batteriespeicher.html" hreflang="de">Deutsch</a></div></details>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="lab" data-reveal>For battery storage</span>
+    <h1 data-reveal style="--d:.06s">Co-location needs <em>a look at the sky.</em></h1>
+    <p class="lead" data-reveal style="--d:.12s">Battery and solar park share one grid connection. Nuno Labs tells you how much of it the sun will take up over the next two hours.</p>
+    <div class="acts" data-reveal style="--d:.18s"><a class="btn" href="mailto:hello@nuno-labs.de?subject=Demo%20Batteriespeicher">Request a demo <svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="tl" href="#bekommen">What you get</a></div>
+  </div>
+  <figure class="fig" data-reveal style="--d:.1s"><div class="rs" data-raster="speicher"></div></figure>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="lab" data-reveal>01 — The problem</span><h2 data-reveal>Your battery shares its connection with a plant it cannot see.</h2></div>
+  <div class="ind prob2"><div class="prob" data-reveal><p>At a shared grid connection every kilowatt hour of headroom counts. If you don’t know the PV output for the next two hours, you hold back reserve the battery cannot market.</p><p>With a short-term forecast from the site, the optimiser plans with what the sun will actually deliver.</p></div><div class="ph" data-reveal><img src="../assets/img/park-horizont.jpg" alt="Solar park stretching to the horizon" loading="lazy" style="object-position:50% 75%"></div></div>
+</section>
+
+<section class="sec" id="bekommen">
+  <div class="sec-h"><span class="lab" data-reveal>02 — What you get</span><h2 data-reveal>What changes with Nuno Labs.</h2></div>
+  <div class="ind three"><div data-reveal style="--d:0.00s"><b>1</b><h3>PV output ahead of time</h3><p>The expected feed-in at the shared connection, in 15-minute resolution.</p></div><div data-reveal style="--d:0.08s"><b>2</b><h3>Less reserve</h3><p>Whatever the sun doesn’t take up, the battery can use.</p></div><div data-reveal style="--d:0.16s"><b>3</b><h3>A signal for your optimiser</h3><p>The forecast arrives via API and becomes one more input to your scheduling.</p></div></div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="lab" data-reveal>03 — The forecast</span><h2 data-reveal>Where the curve drops, the connection frees up.</h2></div>
+  <div class="ind"><div class="instr" data-chart-wrap data-reveal>
+    <div class="i-top"><span>Solar park in southern Germany · 18 November 2026</span><span>Forecast from <b data-out="time">09:55</b></span><span>Up to 2 h ahead</span></div>
+    <div data-r6chart></div>
+    <div class="i-key"><span>Measured</span><span class="f">Nuno forecast</span><span class="l">Measured later</span></div>
+    <table class="i-ro"><tr><th>Now</th><th>+20 min</th><th>+50 min</th><th>+80 min</th><th>+110 min</th><th>Ramp 20 min</th></tr>
+    <tr><td data-out="now">–</td><td class="fc" data-out="p20">–</td><td class="fc" data-out="p50">–</td><td class="fc" data-out="p80">–</td><td class="fc" data-out="p110">–</td><td class="fc" data-out="ramp">–</td></tr></table>
+  </div><p class="note">Real data · measurement and Nuno forecast for one solar park, as delivered at each point in time · output in % of installed capacity</p></div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="lab" data-reveal>04 — How to start</span><h2 data-reveal>From the first call to the first forecast.</h2></div>
+  <div class="ind rows"><div class="row" data-reveal><span class="lab">Step 1</span><h3>Choose a site</h3><p>Together we look at which park gains the most from a short-term forecast.</p><span></span></div><div class="row" data-reveal><span class="lab">Step 2</span><h3>Install the sensor hub</h3><p>The hub goes up at the park. The plant itself stays unchanged.</p><span></span></div><div class="row" data-reveal><span class="lab">Step 3</span><h3>Compare with today</h3><p>You compare our forecast with the one you use today. The numbers decide.</p><span></span></div></div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="lab" data-reveal>05 — More solutions</span><h2 data-reveal>Same forecast, different job.</h2></div>
+  <div class="ind rows"><a class="row" href="direktvermarkter.html" data-reveal><span class="lab">Trading</span><h3>Direct marketers</h3><p>Trade the ramp instead of paying for it as balancing energy.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="row" href="anlagenbetreiber.html" data-reveal><span class="lab">Generation</span><h3>Plant operators</h3><p>The same park, better forecast, better marketed.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="row" href="netzbetreiber.html" data-reveal><span class="lab">Grid</span><h3>Grid operators</h3><p>The feed-in of the next two hours, park by park.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</section>
+<section class="end"><h2 data-reveal>See the forecast for one of your own parks.</h2><a class="btn" href="mailto:hello@nuno-labs.de" data-reveal>Request a demo <svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></section>
+<footer class="foot"><span>Nuno Labs · TUM spin-off, Munich · funded by EXIST</span><a href="technik.html">Technology</a><a href="team.html">Team</a><a href="karriere.html">Careers</a><a href="mailto:hello@nuno-labs.de">hello@nuno-labs.de</a><a href="https://www.linkedin.com/company/108688273/">LinkedIn</a><a href="https://nuno-labs.de/impressum">Legal notice</a><a href="../assets/img/QUELLEN.txt">Image credits</a></footer>
+</div>
+<script src="../assets/halftone-clouds.js"></script><script src="../assets/raster.js"></script><script src="../assets/nuno.js"></script><script src="../assets/m1-beispiel.js"></script><script src="../assets/r6chart.js"></script>
+</body>
+</html>

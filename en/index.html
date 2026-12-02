@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuno Labs – Short-term forecasts for solar parks</title>
+<link rel="icon" href="../assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/r6chart.css">
+<style>
+:root{--bg:#F0F1F5;--ink:#141312;--muted:#6E717A;--line:rgba(20,19,18,.16);--accent:#F26938;--card:#FFFFFF}
+.story{position:relative;height:560vh}
+.stage{position:sticky;top:0;height:100vh;min-height:560px;overflow:hidden;background:var(--bg)}
+.world{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%}
+.world canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.world>svg{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.ret{stroke:var(--ink);stroke-width:1;opacity:.13}
+.ring{fill:none;stroke:var(--accent);stroke-width:1.6}.tick{stroke:var(--accent);stroke-width:1.4}
+.disc{fill:var(--accent)}.orbit{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:2 9;opacity:.22}
+.sunlab{fill:var(--ink);font-size:calc(17px*var(--ls,1));font-weight:500}
+.det{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s;will-change:transform}
+.det.on{opacity:1}
+.det i{position:absolute;width:30px;height:30px;border:1.5px solid var(--ink)}
+.det i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.det i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.det i:nth-child(3){right:0;bottom:0;border-left:0;border-top:0}.det i:nth-child(4){left:0;bottom:0;border-right:0;border-top:0}
+.det b u{text-decoration:none}.det b,.det span{position:absolute;bottom:calc(100% + 9px);font-size:calc(17px*var(--ls,1));font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--bg);padding:1px 6px}
+.det b{left:-6px}.det span{right:-6px;color:var(--muted);opacity:0;transition:opacity .4s}
+.det.cls span{opacity:1}.det.hit i{border-color:var(--accent)}.det.hit span{color:var(--accent)}
+
+.nav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:30px;padding:22px clamp(18px,2.6vw,38px);font-size:14px;z-index:6}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.02em;font-size:17px;margin-right:auto}.brand svg{width:26px;height:26px}
+.nav>a:not(.brand):not(.cta),.dd>span{color:var(--muted);cursor:pointer}.nav>a:hover,.dd:hover>span{color:var(--ink)!important}
+.dd{position:relative;padding:12px 0}.dd>div,.mm>div{position:absolute;top:100%;left:-14px;background:var(--card);border-radius:10px;padding:7px;min-width:220px;display:grid;box-shadow:0 0 0 1px var(--line),0 26px 40px -24px rgba(20,19,18,.4)}
+.dd>div{opacity:0;visibility:hidden;transform:translateY(-4px);transition:.2s}.dd:hover>div,.dd:focus-within>div{opacity:1;visibility:visible;transform:none}.dd>div a,.mm>div a{padding:9px 12px;border-radius:6px}.dd>div a:hover{background:var(--bg)}
+.mm{display:none;position:relative}.mm summary{list-style:none;cursor:pointer;font-weight:500;padding:10px 10px 10px 6px}.mm summary::-webkit-details-marker{display:none}.mm>div{left:auto;right:0}
+.more{display:inline-block;margin-top:34px;font-size:15px;font-weight:500;box-shadow:inset 0 -1px 0 var(--ink);padding-bottom:3px;transition:.2s}.more:hover{color:var(--accent);box-shadow:inset 0 -1px 0 var(--accent)}
+.foot{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:0 0 18px}.foot span{margin-right:auto}.foot a:hover{color:var(--ink)}
+.nav .cta{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:500}
+.brand,.nav .cta,.mm summary{white-space:nowrap}@media(max-width:520px){.nav{gap:10px}.nav .cta{padding:9px 13px;font-size:13px}.brand{font-size:16px}}
+
+.meta{position:absolute;left:clamp(18px,2.6vw,38px);top:84px;z-index:5;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;gap:22px}
+.meta b{font-weight:500;color:var(--ink)}
+.copy{position:absolute;left:clamp(18px,2.6vw,38px);bottom:clamp(30px,5vh,52px);z-index:5;width:min(560px,50vw);height:250px}
+.copy div{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s;pointer-events:none}
+.copy div.on{opacity:1;transform:none}
+.copy small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.copy h1,.copy h2{font-size:clamp(26px,2.6vw,38px);font-weight:500;letter-spacing:-.025em;line-height:1.12;margin:0}
+.copy p{font-size:16px;color:var(--muted);margin-top:18px;max-width:30em}
+.hud{position:absolute;right:clamp(18px,2.6vw,38px);bottom:clamp(30px,5vh,52px);z-index:5;width:min(380px,36vw);background:var(--bg);border-radius:12px;padding:14px 16px 12px;box-shadow:0 0 0 1px var(--ink)}
+.hud header{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted)}
+.hud header b{font-size:28px;font-weight:500;letter-spacing:-.035em;color:var(--ink);font-variant-numeric:tabular-nums}.hud header b em{font-style:normal;font-size:12.5px;color:var(--muted);margin-left:4px;letter-spacing:0}
+.hud svg{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.hud .m{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}.hud .f{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.hud .b1{fill:var(--accent);opacity:.13}.hud .b2{fill:var(--accent);opacity:.26}.hud .tk{stroke:var(--line);stroke-width:1}.hud text{font-size:9.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.hud .n{stroke:var(--ink);opacity:.3;stroke-width:1}.hud .g{stroke:var(--line);stroke-width:1}.hud .d{fill:var(--ink)}
+.hud footer{display:flex;gap:16px;font-size:11.5px;color:var(--muted);margin-top:6px}.hud footer span::before{content:"";display:inline-block;width:12px;height:2px;background:var(--ink);margin-right:6px;vertical-align:middle}.hud footer span+span::before{background:var(--accent)}.hud footer .bnd::before{height:9px;border-radius:2px;background:var(--accent);opacity:.35}
+.prog{position:absolute;left:clamp(18px,2.6vw,38px);right:clamp(18px,2.6vw,38px);bottom:14px;height:1px;background:var(--line);z-index:5}.prog i{display:block;height:3px;margin-top:-1px;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.hint{position:absolute;right:clamp(18px,2.6vw,38px);top:84px;z-index:5;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:opacity .4s;display:flex;gap:10px;align-items:center}
+.hint::after{content:"";width:1px;height:26px;background:var(--ink);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(8px)}}
+
+.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}
+.fcs-h{display:grid;grid-template-columns:200px minmax(0,1fr);gap:30px;border-top:1px solid var(--ink);padding-top:16px;margin-bottom:clamp(30px,5vh,52px)}
+.fcs-h small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fcs-h h2{font-size:clamp(23px,2.2vw,32px);font-weight:500;letter-spacing:-.022em;line-height:1.15;margin:0;max-width:16em}
+.fcs-b{margin-left:230px}
+.product{background:var(--card);border-radius:10px;box-shadow:0 0 0 1px var(--line);overflow:hidden;font-variant-numeric:tabular-nums}
+.p-top{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}.p-top strong{color:var(--ink);font-weight:500}
+.p-body{display:grid;grid-template-columns:1fr 230px}.p-chart{padding:22px 20px 12px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:6px 4px 6px 40px}
+.legend span{display:flex;align-items:center;gap:8px}.legend i{width:18px;height:2px;background:var(--ink)}.legend .f i{background:var(--accent)}.legend .n i{background:none;border-top:2px dotted var(--muted)}
+.p-side{border-left:1px solid var(--line);display:grid}.kpi{padding:14px 20px;border-bottom:1px solid var(--line)}.kpi:last-child{border:0}
+.kpi small{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}.kpi b{font-size:26px;font-weight:500;letter-spacing:-.04em}.kpi b em{font-style:normal;font-size:13px;color:var(--muted);margin-left:5px;letter-spacing:0}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px}
+@media(max-width:980px){.fcs-h{grid-template-columns:1fr;gap:10px}.fcs-b{margin-left:0}.p-body{grid-template-columns:1fr}.p-side{border-left:0;border-top:1px solid var(--line);grid-template-columns:1fr 1fr}.legend{padding-left:4px}}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,3vw,44px)}
+.say{padding:clamp(90px,14vh,160px) 0 clamp(60px,9vh,100px);display:grid;grid-template-columns:1.2fr .8fr;gap:40px}
+.say h2{font-size:clamp(24px,2.5vw,36px);font-weight:500;letter-spacing:-.025em;line-height:1.14;margin:0}
+.say p{font-size:18px;color:var(--muted);max-width:24em;align-self:end;justify-self:end}
+.three{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.three div{padding:20px 26px 10px 0}.three div+div{padding-left:26px;border-left:1px solid var(--line)}
+.three small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.three h3{font-size:clamp(19px,1.5vw,22px);font-weight:500;letter-spacing:-.018em;line-height:1.2;margin:54px 0 10px}.three p{color:var(--muted);font-size:15.5px;max-width:25em}
+.sol{padding-top:clamp(90px,13vh,150px)}.sol h2{font-size:clamp(23px,2.2vw,32px);font-weight:500;letter-spacing:-.022em;line-height:1.15;margin:0 0 40px;max-width:15em}
+.sol>div{border-top:1px solid var(--ink)}
+.lrow{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.1fr) 20px;gap:22px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);transition:padding .35s cubic-bezier(.2,.7,.2,1)}
+.lrow small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.lrow h3{font-size:clamp(20px,1.7vw,24px);font-weight:500;letter-spacing:-.02em;margin:0}.lrow p{font-size:15px;color:var(--muted);max-width:30em}
+.lrow svg{width:15px;height:15px;opacity:.35;transition:.3s}.lrow:hover{padding-left:12px}.lrow:hover svg{opacity:1;color:var(--accent);transform:translateX(4px)}
+@media(max-width:860px){.lrow{grid-template-columns:1fr 18px}.lrow small{display:none}.lrow p{grid-column:1}}
+.ph{position:relative;overflow:hidden;border-radius:12px;background:#e6e2da}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.ph:hover img{transform:scale(1.04)}
+.three{gap:0 32px}.three div,.three div+div{padding:20px 0 10px;border-left:0}.three .ph{aspect-ratio:4/3;margin-bottom:20px;padding:0}.three h3{margin-top:18px!important}
+.band{margin:clamp(70px,10vh,120px) 0 0}.band .ph{aspect-ratio:21/8}.band figcaption{display:flex;justify-content:space-between;gap:20px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.sol .team{border:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.team .ph{aspect-ratio:4/5}.team h3{font-size:19px;font-weight:500;letter-spacing:-.03em;margin:14px 0 2px}.team p{font-size:14px;color:var(--muted)}
+@media(max-width:860px){.sol .team{grid-template-columns:1fr}.band .ph{aspect-ratio:4/3}}
+.end{margin-top:clamp(80px,12vh,130px);border-top:1px solid var(--line);padding:clamp(50px,8vh,90px) 0 40px;display:flex;gap:30px;align-items:end;flex-wrap:wrap}
+.end h2{font-size:clamp(24px,2.5vw,36px);font-weight:500;letter-spacing:-.025em;line-height:1.14;margin:0 auto 0 0;max-width:13em}
+.btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500}
+.cred{font-size:12px;color:var(--muted);padding:0 0 36px}
+@media(max-width:860px){.nav>a:not(.brand):not(.cta),.dd{display:none}.mm{display:block}.nav{gap:14px}.say,.three{grid-template-columns:1fr}.three div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}.say p{justify-self:start}.copy{width:auto;right:18px;bottom:calc(clamp(30px,5vh,52px) + 172px)}.copy p{font-size:15px;margin-top:12px}.hud{width:auto;left:18px;right:18px;padding:10px 14px 8px}.hud footer,.pk{display:none}.hud header b{font-size:22px}.hud svg{margin-top:2px}.det b u{display:none}.say{padding:70px 0 44px;gap:20px}.fcs{padding:60px 0 40px}.sol{padding-top:70px}.end{margin-top:64px;padding-top:36px}.band{margin-top:56px}.band figcaption span+span{display:none}.more{margin-top:24px}.foot{gap:10px 20px}.foot span{flex-basis:100%}.p-top{padding:11px 14px;gap:10px}.p-chart{padding:14px 8px 8px}.legend{gap:6px 14px;font-size:11.5px;padding-left:6px}.kpi{padding:12px 14px}.kpi:nth-child(odd){border-right:1px solid var(--line)}.kpi:nth-last-child(-n+2){border-bottom:0}.kpi b{font-size:22px}.meta span:nth-child(n+2),.hint{display:none}}
+@media(max-width:860px) and (max-height:700px){.copy p{display:none}}
+.copy small,.fcs-h small,.three small,.lrow small,.meta,.hint,.band figcaption,.hud header span,.hud footer,.hud text,.det b,.det span,.cred{font-family:var(--mono);letter-spacing:.03em}
+.copy small,.fcs-h small,.three small,.lrow small,.hud header>span,.hud footer{font-size:11px}
+.say h2 em{font-style:normal;color:var(--muted)}
+.hud header b{font-size:24px!important;letter-spacing:-.02em!important}.hud footer span::before{height:0!important;border-top:1.5px solid var(--ink)}.hud footer span+span::before{border-color:var(--accent)}.hud footer .bnd::before{height:9px!important;border-top:0!important;background:var(--accent)!important;opacity:.35}
+</style>
+<style>.nav>a.lang.lang{display:inline-block;color:var(--muted);font-size:13px;letter-spacing:.04em}.nav>a.lang.lang:hover{color:var(--ink)}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="lb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs></svg>
+
+<section class="story" id="story">
+  <div class="stage">
+    <div class="world" id="world">
+      <canvas id="cv"></canvas>
+      <svg id="ov">
+        <g id="ret"><line class="ret" x1="-600" x2="2520" y1="430" y2="430"/><line class="ret" x1="1220" x2="1220" y1="-400" y2="1480"/></g>
+        <circle class="orbit" cx="1400" cy="-370" r="820"/><g id="sun"><circle class="disc" id="disc" cx="1220" cy="430" r="30"/><circle class="ring" cx="1220" cy="430" r="62"/><g id="ticks"></g></g>
+        <text class="sunlab" id="sunlab" x="1300" y="396">Sun</text>
+        
+      </svg>
+    </div>
+    <header class="nav">
+      <a class="brand" href="#"><svg viewBox="0 0 100 100"><g filter="url(#lb)"><circle cx="33" cy="62" r="22" fill="#F26938"/><circle cx="67" cy="60" r="22" fill="#0097B2"/><circle cx="50" cy="38" r="23" fill="#F38D03"/></g></svg>Nuno Labs</a>
+      <a href="technik.html">Technology</a><div class="dd" tabindex="0"><span>Solutions</span><div><a href="direktvermarkter.html">Direct marketers</a><a href="anlagenbetreiber.html">Plant operators</a><a href="netzbetreiber.html">Grid operators</a><a href="batteriespeicher.html">Battery storage</a></div></div><a href="team.html">Team</a><a href="karriere.html">Careers</a><a class="lang" href="../index.html" hreflang="de">DE</a>
+  <a class="cta" href="mailto:hello@nuno-labs.de">Request a demo</a><details class="mm"><summary>Menu</summary><div><a href="technik.html">Technology</a><a href="direktvermarkter.html">Direct marketers</a><a href="anlagenbetreiber.html">Plant operators</a><a href="netzbetreiber.html">Grid operators</a><a href="batteriespeicher.html">Battery storage</a><a href="team.html">Team</a><a href="karriere.html">Careers</a><a href="../index.html" hreflang="de">Deutsch</a></div></details>
+    </header>
+    <span class="hint" id="hint">Scroll to run time</span>
+    <div class="copy" id="copy">
+      <div><small>Nuno Labs · Solar nowcasting</small><h1>We see what your solar park will deliver over the next two hours.</h1></div>
+      <div><small>01 · Detect</small><h2>The camera at the park detects which cloud will hit the sun.</h2><p><span>Shape, size, direction and speed, frame by frame.</span></p></div>
+      <div><small>02 · Forecast</small><h2>The drop is in the forecast long before the cloud arrives.</h2></div>
+    </div>
+    <aside class="hud">
+      <header><span>Solar park · output now</span><b><span id="mw">38,6</span><em>MW</em></b></header>
+            <svg viewBox="0 0 320 98"><line class="g" x1="0" x2="320" y1="8" y2="8"/><line class="g" x1="0" x2="320" y1="78" y2="78"/><g id="ax"></g><path class="b1" id="b1"/><path class="b2" id="b2"/><path class="f" id="fc"/><path class="m" id="me"/><line class="n" id="nowl" y1="0" y2="82"/><circle class="d" id="dot" r="3.5"/></svg>
+      <footer><span>Measured</span><span>Forecast</span><span class="bnd">Band 50 / 80 %</span></footer>
+    </aside>
+    <div class="prog"><i id="bar"></i></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="say">
+    <h2 data-reveal>Nuno Labs builds hardware-based short-term forecasts for solar parks. <em>With its own camera on site that sees every cloud coming.</em></h2>
+    <p data-reveal>Weather models know the day. We know the clouds of the next two hours.</p>
+  </section>
+  <div class="three">
+    <div data-reveal><div class="ph"><img src="../assets/img/wolke-sonne.jpg" alt="Cloud in a blue sky" loading="lazy" style="object-position:35% 50%"></div><small>Sensor hub</small><h3>A camera that sees the whole sky.</h3><p>The sensor hub stands at the park and watches the sky from horizon to horizon.</p></div>
+    <div data-reveal style="--d:.08s"><div class="ph"><img src="../assets/img/sonne-hinter-wolke.jpg" alt="Sun behind a cloud" loading="lazy" style="object-position:50% 50%"></div><small>Model</small><h3>Clouds become megawatts.</h3><p>The model detects every cloud, tracks its path and calculates when its shadow will hit the modules.</p></div>
+    <div data-reveal style="--d:.16s"><div class="ph"><img src="../assets/img/park-weit.jpg" alt="Solar park from the air" loading="lazy" style="object-position:50% 80%"></div><small>Forecast</small><h3>The number lands where you make decisions.</h3><p>Output per quarter hour, up to two hours ahead, via API into your trading or control system.</p></div>
+  </div>
+  <a class="more" href="technik.html" data-reveal>More on the technology</a>
+  <section class="fcs">
+    <div class="fcs-h"><small data-reveal>The forecast</small><h2 data-reveal>A real day at a real park.</h2></div>
+    <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
+    <div class="i-top"><span>Solar park in southern Germany · 18 November 2026</span><span>Forecast from <b data-out="time">09:55</b></span><span>Up to 2 h ahead</span></div>
+    <div data-r6chart></div>
+    <div class="i-key"><span>Measured</span><span class="f">Nuno forecast</span><span class="l">Measured later</span></div>
+    <table class="i-ro"><tr><th>Now</th><th>+20 min</th><th>+50 min</th><th>+80 min</th><th>+110 min</th><th>Ramp 20 min</th></tr>
+    <tr><td data-out="now">–</td><td class="fc" data-out="p20">–</td><td class="fc" data-out="p50">–</td><td class="fc" data-out="p80">–</td><td class="fc" data-out="p110">–</td><td class="fc" data-out="ramp">–</td></tr></table>
+  </div><p class="note">Real data · measurement and Nuno forecast for one solar park, as delivered at each point in time · output in % of installed capacity</p></div>
+  </section>
+  <figure class="band"><div class="ph"><img src="../assets/img/park-felder.jpg" alt="Solar park between fields, from the air" loading="lazy" style="object-position:50% 62%"></div></figure>
+  <section class="sol" id="loesungen"><h2 data-reveal>Four industries, one question: what is the sun about to deliver?</h2><div><a class="lrow" href="direktvermarkter.html" data-reveal><small>Trading</small><h3>Direct marketers</h3><p>Trade the ramp instead of paying for it as balancing energy.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="anlagenbetreiber.html" data-reveal><small>Generation</small><h3>Plant operators</h3><p>The same park, better forecast, better marketed.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="netzbetreiber.html" data-reveal><small>Grid</small><h3>Grid operators</h3><p>The feed-in of the next two hours, park by park.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="batteriespeicher.html" data-reveal><small>Storage</small><h3>Battery storage</h3><p>Run co-location as if you knew what the sun is about to do.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
+  <section class="end"><h2>See the forecast for one of your own parks.</h2><a class="btn" href="mailto:hello@nuno-labs.de">Request a demo</a></section>
+  <footer class="foot"><span>Nuno Labs</span><a href="technik.html">Technology</a><a href="team.html">Team</a><a href="karriere.html">Careers</a><a href="mailto:hello@nuno-labs.de">hello@nuno-labs.de</a><a href="https://www.linkedin.com/company/108688273/">LinkedIn</a><a href="https://nuno-labs.de/impressum">Legal notice</a></footer>
+</div>
+
+<script src="../assets/halftone-clouds.js"></script>
+<script>
+(function () {
+  const SUN = [1220, 430], SUN0 = [1220, 430], ORB = [1400, -370, 820], TH0 = Math.atan2(430 + 370, 1220 - 1400), PMAX = 38.6, SP = 13, RMAX = 6.1, INK = '#141312', OR = '#F26938';
+  const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const MAPS = {}; for (const k in NUNO_CLOUDS) { const m = NUNO_CLOUDS[k], b = atob(m.d), d = new Float32Array(b.length); for (let i = 0; i < b.length; i++) d[i] = b.charCodeAt(i) / 255; MAPS[k] = { w: m.w, h: m.h, r: m.r, d }; }
+  const C = [
+    { id: '01', m: 'b', w: 360, flip: 0, x0: 300, vx: 2250, y0: 545, vy: 10, det: .07, cls: .19, hit: 0 },
+    { id: '02', m: 'a', w: 600, flip: 0, x0: -784, vx: 2300, y0: 195, vy: 50, det: .13, cls: .30, hit: 1, t0: .64, t1: .895 },
+    { id: '03', m: 'b', w: 330, flip: 1, x0: -1500, vx: 2500, y0: 560, vy: 8, det: .62, cls: .74, hit: 0 },
+    { id: '04', m: 'a', w: 540, flip: 1, x0: -2100, vx: 2700, y0: 185, vy: 50, det: .84, cls: .93, hit: 1, t0: 1.18, t1: 1.4 },
+    { id: '', m: 'c', w: 150, flip: 0, x0: -260, vx: 2400, y0: 640, vy: -30, det: 9, cls: 9, hit: 0 }
+  ];
+  const $ = id => document.getElementById(id), world = $('world'), cv = $('cv'), ctx = cv.getContext('2d'), story = $('story');
+  C.forEach(c => { c.h = c.w * MAPS[c.m].r; if (!c.id) return; c.det = Math.max(0, (-c.w - c.x0) / c.vx); c.cls = c.det; /* schon beim Eintritt ins Bild erfasst */ const d = document.createElement('div'); d.className = 'det' + (c.hit ? ' hit' : ''); d.style.width = (c.w + 24) + 'px'; d.style.height = (c.h + 24) + 'px'; d.innerHTML = `<i></i><i></i><i></i><i></i><b>Cloud ${c.id}<u> · 9.4 m/s</u></b><span></span>`; world.appendChild(d); c.d = d; c.s = d.querySelector('span'); });
+  let tk = ''; for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180, r0 = 74, r1 = a % 45 ? 82 : 92; tk += `<line class="tick" x1="${SUN[0] + r0 * Math.cos(r)}" y1="${SUN[1] + r0 * Math.sin(r)}" x2="${SUN[0] + r1 * Math.cos(r)}" y2="${SUN[1] + r1 * Math.sin(r)}"/>`; } $('ticks').innerHTML = tk;
+  /* Zeitachse in Minuten: die Szene dauert 25 min, das Diagramm zeigt 20 min Rückblick und 120 min Prognose. */
+  const MIN = 25, BACK = 20, AHEAD = 120;
+  /* Wind: alle Wolken ziehen auf einem gemeinsamen Vektor schräg durchs Bild. ys = Höhe beim Durchgang an der Sonne. */
+  const DRIFT = .15;
+  C.forEach(c => { c.ys = c.y0 + c.vy * (1220 - c.w / 2 - c.x0) / c.vx; });
+  const sunAt = pp => { const th = TH0 - (pp - .55) * .366; return [ORB[0] + ORB[2] * Math.cos(th), ORB[1] + ORB[2] * Math.sin(th)]; };
+  function densAt(c, cx, cy, wx, wy) { const m = MAPS[c.m]; let u = (wx - cx) / c.w; const v = (wy - cy) / c.h; if (u < 0 || u > 1 || v < 0 || v > 1) return 0; if (c.flip) u = 1 - u;
+    const fx = u * (m.w - 1), fy = v * (m.h - 1), x0 = fx | 0, y0 = fy | 0, x1 = Math.min(m.w - 1, x0 + 1), y1 = Math.min(m.h - 1, y0 + 1), ax = fx - x0, ay = fy - y0, d = m.d;
+    return (d[y0 * m.w + x0] * (1 - ax) + d[y0 * m.w + x1] * ax) * (1 - ay) + (d[y1 * m.w + x0] * (1 - ax) + d[y1 * m.w + x1] * ax) * ay; }
+  /* Abdeckung der Sonne je Wolke und Minute, direkt aus der Geometrie im Bild: Wolkendichte über der Sonnenscheibe gemittelt.
+     Damit fällt die Leistung genau dann, wenn eine Wolke im Bild vor der Sonne steht, und die Prognose kennt dieselben Zeitpunkte. */
+  const U0 = -25, DU = .25, NU = Math.round((AHEAD + 30 - U0) / DU) + 1, DISC = [[0, 0]];
+  for (const r of [26, 52]) for (let a = 0; a < 8; a++) DISC.push([r * Math.cos(a * Math.PI / 4 + r), r * Math.sin(a * Math.PI / 4 + r)]);
+  /* Treffende Wolken so in der Höhe ausrichten, dass sie die (weiterwandernde) Sonne wirklich mit ihrem dichten Teil queren */
+  const tot = c => { let sum = 0; for (let j = 0; j < NU; j += 2) { const pp = (U0 + j * DU) / MIN, x = c.x0 + pp * c.vx, y = c.ys + DRIFT * (x + c.w / 2 - 1220), S = sunAt(pp); sum += densAt(c, x, y, S[0], S[1]); } return sum; };
+  C.forEach(c => { if (!c.hit) return; const y0 = c.ys; let best = -1, by = y0; for (let dy = -220; dy <= 220; dy += 10) { c.ys = y0 + dy; const v = tot(c) - .002 * Math.abs(dy); if (v > best) { best = v; by = c.ys; } } c.ys = by; });
+  const GEO = C.map(c => { const tab = new Float32Array(NU);
+    for (let j = 0; j < NU; j++) { const pp = (U0 + j * DU) / MIN, x = c.x0 + pp * c.vx, y = c.ys + DRIFT * (x + c.w / 2 - 1220), S = sunAt(pp);
+      let d = 0; for (const [ox, oy] of DISC) d += densAt(c, x, y, S[0] + ox, S[1] + oy); tab[j] = Math.min(1, 1.35 * d / DISC.length); }
+    return tab; });
+  const occ = (k, u) => { const f = (u - U0) / DU; if (f <= 0 || f >= NU - 1) return 0; const i = f | 0, g = f - i; return GEO[k][i] * (1 - g) + GEO[k][i + 1] * g; };
+  /* Countdown im Bild („trifft die Sonne in …“) aus derselben Geometrie */
+  C.forEach((c, k) => { if (!c.hit) return; let j0 = -1, j1 = -1; GEO[k].forEach((v, j) => { if (v > .08) { if (j0 < 0) j0 = j; j1 = j; } }); if (j0 >= 0) { c.t0 = (U0 + j0 * DU) / MIN; c.t1 = (U0 + j1 * DU) / MIN; } });
+  const OPT = .8; /* wie viel Licht eine dichte Wolke wegnimmt */
+  const cover = p => Math.min(1, C.reduce((s, c, k) => s + occ(k, p * MIN), 0));
+  const clr = u => 1 - .0000042 * u * u + .012 * Math.sin(u / 11) + .008 * Math.sin(u / 4.3 + 1);
+  /* Später eine längere bewölkte Phase, deren Wolken die Kamera noch nicht sieht (kommen im Bild nicht vor): aufgelockert, mit wechselnder Dichte. */
+  const LATE = { a: 74, b: 116, r: 7 };
+  const late = (u, sh = 0) => { const a = LATE.a + sh, b = LATE.b + sh; if (u < a || u > b) return 0;
+    return ss(a, a + LATE.r, u) * (1 - ss(b - LATE.r, b, u)) * Math.max(0, Math.min(1, .62 + .22 * Math.sin((u - a) * .5 + 1) + .14 * Math.sin((u - a) * 1.6))); };
+  const att = (u, shs, dep) => { let v = 1; C.forEach((c, k) => { v *= 1 - Math.min(.95, OPT * (dep ? dep[k] : 1)) * occ(k, u + (shs ? shs[k] : 0)); }); return v; };
+  const power = p => { const u = p * MIN; return PMAX * clr(u) * att(u) * (1 - .55 * late(u)) + .2 * Math.sin(p * 90) + .12 * Math.sin(p * 37); };
+  /* Probabilistische Prognose als Ensemble: Zeitpunkt und Tiefe jedes Einbruchs streuen. Erfasste Wolken sind eng bestimmt,
+     die spätere Phase deutlich unsicherer; die Unsicherheit wächst mit dem Horizont. */
+  const M = 41, iz = q => { const t = Math.sqrt(-2 * Math.log(q < .5 ? q : 1 - q)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return q < .5 ? -z : z; };
+  const Z = []; for (let i = 0; i < M; i++) Z.push(iz((i + .5) / M));
+  const zz = (i, k, s) => Z[(i * (2 * k + 3) + k * s + s) % M];
+  const qs = (a, q) => { const k = q * (a.length - 1), i = Math.floor(k), f = k - i; return a[i] + (a[Math.min(a.length - 1, i + 1)] - a[i]) * f; };
+  function ens(p, tau) { const now = p * MIN, u = now + tau, base = PMAX * clr(u), out = [], shs = [], dep = [], NL = C.length;
+    for (let i = 0; i < M; i++) {
+      C.forEach((c, k) => { const seen = !c.id || p >= c.det, st = seen ? .25 + .025 * tau : .8 + .04 * tau; shs[k] = zz(i, k, 2) * st; dep[k] = 1 + (seen ? .08 : .25) * zz(i, k, 1) * Math.min(1, tau / 10); });
+      const lead = Math.max(0, LATE.a - now), ls = zz(i, NL, 2) * (2.5 + .05 * lead), ld = .55 * (1 + .35 * zz(i, NL, 1));
+      out.push(Math.max(0, Math.min(41, base * att(u, shs, dep) * (1 - Math.min(.9, ld) * late(u, ls))))); }
+    return out.sort((x, y) => x - y); }
+  const gx = tau => 4 + 312 * (tau + BACK) / (BACK + AHEAD), gy = v => 78 - (v / 42) * 70;
+  { let h = ''; [[0, 'now', 'middle'], [30, '+30 min', 'middle'], [60, '+1 h', 'middle'], [90, '+1.5 h', 'middle'], [120, '+2 h', 'end']].forEach(([m, l, an]) => { const x = gx(m).toFixed(1); if (m) h += `<line class="tk" x1="${x}" x2="${x}" y1="8" y2="82"/>`; h += `<text x="${x}" y="95" text-anchor="${an}">${l}</text>`; }); $('ax').innerHTML = h; }
+  const copy = [...document.querySelectorAll('#copy>div')], bounds = [1 / 3, 2 / 3, 2];
+  let K = 1, target = 0, p = 0, t = 0;
+  function fit() { const w = innerWidth, h = innerHeight; let s = Math.max(w / 1920, h / 1080), dx = 0, dy = 0;
+    /* Hochformat: kleiner zeichnen und die Sonne ins obere Drittel rücken, statt nur die Bildmitte zu zeigen */
+    if (w / h < .8) { s = Math.max(w / 800, h / 1080 * .6); dx = .1 * w - (1205 - 960) * s; dy = -.12 * h - (430 - 540) * s; }
+    world.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + s + ')'; world.style.setProperty('--ls', Math.max(1, .74 / s).toFixed(2)); K = Math.min(1.6, Math.max(.7, s * (devicePixelRatio || 1))); cv.width = 1920 * K; cv.height = 1080 * K; }
+  function dens(c, wx, wy) {
+    const m = MAPS[c.m]; let u = (wx - c.x) / c.w; const v = (wy - c.y) / c.h; if (u < 0 || u > 1 || v < 0 || v > 1) return 0; if (c.flip) u = 1 - u;
+    const fx = u * (m.w - 1), fy = v * (m.h - 1), x0 = fx | 0, y0 = fy | 0, x1 = Math.min(m.w - 1, x0 + 1), y1 = Math.min(m.h - 1, y0 + 1), ax = fx - x0, ay = fy - y0, d = m.d;
+    return (d[y0 * m.w + x0] * (1 - ax) + d[y0 * m.w + x1] * ax) * (1 - ay) + (d[y1 * m.w + x0] * (1 - ax) + d[y1 * m.w + x1] * ax) * ay;
+  }
+  const ROW = SP * .866;
+  function draw() { const th = TH0 - (p - .55) * .366; SUN[0] = ORB[0] + ORB[2] * Math.cos(th); SUN[1] = ORB[1] + ORB[2] * Math.sin(th); const sunT = `translate(${(SUN[0] - SUN0[0]).toFixed(1)} ${(SUN[1] - SUN0[1]).toFixed(1)})`;
+    t += .016; const cvr = cover(p);
+    C.forEach((c, i) => { c.x = c.x0 + p * c.vx + 8 * Math.sin(t * .35 + i * 2); c.y = c.ys + DRIFT * (c.x + c.w / 2 - 1220) + 5 * Math.sin(t * .28 + i); });
+    ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, 1920, 1080);
+    /* Grundraster + Sonnenhalo als Punkte */
+    ctx.fillStyle = 'rgba(20,19,18,.2)'; ctx.beginPath();
+    const halo = [];
+    for (let j = 0, y = 0; y < 1080; j++, y = j * ROW) for (let x = (j & 1) * SP / 2; x < 1920; x += SP) {
+      const dx = x - SUN[0], dy = y - SUN[1], q = dx * dx + dy * dy;
+      if (q < 250000) { const r = 4.4 * Math.exp(-q / 38000) * (1 - .78 * cvr); if (r > .75 && q > 4300) { halo.push(x, y, r); continue; } if (q <= 4300) continue; }
+      ctx.moveTo(x + .8, y); ctx.arc(x, y, .8, 0, 6.283);
+    }
+    ctx.fill();
+    ctx.fillStyle = OR; ctx.beginPath(); for (let i = 0; i < halo.length; i += 3) { ctx.moveTo(halo[i] + halo[i + 2], halo[i + 1]); ctx.arc(halo[i], halo[i + 1], halo[i + 2], 0, 6.283); } ctx.fill();
+    /* Wolken als Rasterpunkte; nahe der Sonne orange hinterleuchtet */
+    const lit = [];
+    ctx.fillStyle = INK; ctx.beginPath();
+    for (const c of C) {
+      if (c.x > 1920 || c.x + c.w < 0) continue;
+      const j0 = Math.max(0, Math.floor(c.y / ROW)), j1 = Math.min(Math.floor(1080 / ROW), Math.ceil((c.y + c.h) / ROW));
+      for (let j = j0; j <= j1; j++) { const y = j * ROW, off = (j & 1) * SP / 2; let x = Math.ceil((Math.max(0, c.x) - off) / SP) * SP + off;
+        for (; x < Math.min(1920, c.x + c.w); x += SP) { const d = dens(c, x, y); if (d < .035) continue; const r = RMAX * Math.pow(d, .62), dx = x - SUN[0], dy = y - SUN[1];
+          if (c.hit && dx * dx + dy * dy < 9500) { lit.push(x, y, r); continue; }
+          ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.283); } }
+    }
+    ctx.fill();
+    ctx.fillStyle = OR; ctx.beginPath(); for (let i = 0; i < lit.length; i += 3) { ctx.moveTo(lit[i] + lit[i + 2], lit[i + 1]); ctx.arc(lit[i], lit[i + 1], lit[i + 2], 0, 6.283); } ctx.fill();
+    /* Erkennung */
+    $('sun').setAttribute('transform', sunT); $('ret').setAttribute('transform', sunT); $('sunlab').setAttribute('transform', sunT);
+    let n = 0;
+    C.forEach(c => { if (!c.d) return; const vis = c.x + c.w > -12 && c.x < 1940, on = p >= c.det && vis; if (p >= c.det) n++;
+      c.d.style.transform = `translate3d(${(c.x - 12).toFixed(1)}px,${(c.y - 12).toFixed(1)}px,0)`; c.d.classList.toggle('on', on); c.d.classList.toggle('cls', p >= c.cls);
+      let txt = 'passing by'; if (c.hit) txt = p < c.t0 ? 'hits the sun in ' + mmss((c.t0 - p) * 1500) : p < c.t1 ? 'covering the sun' : 'passed'; if (c.s.textContent !== txt) c.s.textContent = txt; });
+    $('disc').style.opacity = 1 - cvr; 
+    const k = bounds.findIndex(v => p < v); copy.forEach((d, i) => d.classList.toggle('on', i === k));
+    $('hint').style.opacity = p < .03 ? 1 : 0; $('bar').style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    $('mw').textContent = power(p).toFixed(1);
+    
+    /* Diagramm: links gemessen, rechts die Prognose bis zwei Stunden voraus. Die Kurve wandert mit der Zeit nach links. */
+    let m = ''; const now = p * MIN;
+    for (let tau = -BACK; tau < 0; tau += .5) m += (m ? 'L' : 'M') + gx(tau).toFixed(1) + ' ' + gy(power((now + tau) / MIN)).toFixed(1);
+    const y0 = gy(power(p)).toFixed(1), x0 = gx(0).toFixed(1); m += 'L' + x0 + ' ' + y0;
+    /* Quantile je halbe Minute, leicht geglättet, damit die Bänder nicht flattern */
+    const T = [], Q = [[], [], [], [], []], QQ = [.1, .25, .5, .75, .9];
+    for (let tau = .5; tau <= AHEAD + .01; tau += .5) { const e = ens(p, tau); T.push(tau); QQ.forEach((q, j) => Q[j].push(qs(e, q))); }
+    const sm = a => a.map((_, i) => { let s = 0, c = 0; for (let k = -3; k <= 3; k++) { const v = a[i + k]; if (v !== undefined && (i > 6 || k >= 0 || i + k >= 0)) { const w = 4 - Math.abs(k); s += v * w; c += w; } } return s / c; });
+    const S = Q.map((a, j) => j === 2 ? a : sm(a)), P = (j, i) => gx(T[i]).toFixed(1) + ' ' + gy(S[j][i]).toFixed(1);
+    let f = 'M' + x0 + ' ' + y0, u9 = '', u7 = '', l1 = '', l2 = '';
+    for (let i = 0; i < T.length; i++) { f += 'L' + P(2, i); u9 += 'L' + P(4, i); u7 += 'L' + P(3, i); l1 = 'L' + P(0, i) + l1; l2 = 'L' + P(1, i) + l2; }
+    $('me').setAttribute('d', m); $('fc').setAttribute('d', f);
+    $('b1').setAttribute('d', 'M' + x0 + ' ' + y0 + u9 + l1 + 'Z'); $('b2').setAttribute('d', 'M' + x0 + ' ' + y0 + u7 + l2 + 'Z');
+    $('nowl').setAttribute('x1', x0); $('nowl').setAttribute('x2', x0); $('dot').setAttribute('cx', x0); $('dot').setAttribute('cy', y0);
+  }
+  const forced = parseFloat(new URLSearchParams(location.search).get('p'));
+  function read() { const r = story.getBoundingClientRect(), h = r.height - innerHeight; target = Math.min(1, Math.max(0, -r.top / h)); }
+  function loop() { if (isNaN(forced)) { read(); p += (target - p) * .1; if (Math.abs(target - p) < .0002) p = target; } else p = forced; if (story.getBoundingClientRect().bottom > 0) draw(); requestAnimationFrame(loop); }
+  addEventListener('resize', fit); fit(); loop();
+})();
+</script>
+<script src="../assets/raster.js"></script><script src="../assets/nuno.js"></script><script src="../assets/m1-beispiel.js"></script><script src="../assets/r6chart.js"></script>
+</body>
+</html>

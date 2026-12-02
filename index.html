@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<link rel="alternate" hreflang="en" href="en/index.html">
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,6 +104,7 @@
 .say h2 em{font-style:normal;color:var(--muted)}
 .hud header b{font-size:24px!important;letter-spacing:-.02em!important}.hud footer span::before{height:0!important;border-top:1.5px solid var(--ink)}.hud footer span+span::before{border-color:var(--accent)}.hud footer .bnd::before{height:9px!important;border-top:0!important;background:var(--accent)!important;opacity:.35}
 </style>
+<style>.nav>a.lang.lang{display:inline-block;color:var(--muted);font-size:13px;letter-spacing:.04em}.nav>a.lang.lang:hover{color:var(--ink)}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><filter id="lb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs></svg>
@@ -120,7 +122,8 @@
     </div>
     <header class="nav">
       <a class="brand" href="#"><svg viewBox="0 0 100 100"><g filter="url(#lb)"><circle cx="33" cy="62" r="22" fill="#F26938"/><circle cx="67" cy="60" r="22" fill="#0097B2"/><circle cx="50" cy="38" r="23" fill="#F38D03"/></g></svg>Nuno Labs</a>
-      <a href="technik.html">Technik</a><div class="dd" tabindex="0"><span>Lösungen</span><div><a href="direktvermarkter.html">Direktvermarkter</a><a href="anlagenbetreiber.html">Anlagenbetreiber</a><a href="netzbetreiber.html">Netzbetreiber</a><a href="batteriespeicher.html">Batteriespeicher</a></div></div><a href="team.html">Team</a><a href="karriere.html">Karriere</a><a class="cta" href="mailto:hello@nuno-labs.de">Demo anfragen</a><details class="mm"><summary>Menü</summary><div><a href="technik.html">Technik</a><a href="direktvermarkter.html">Direktvermarkter</a><a href="anlagenbetreiber.html">Anlagenbetreiber</a><a href="netzbetreiber.html">Netzbetreiber</a><a href="batteriespeicher.html">Batteriespeicher</a><a href="team.html">Team</a><a href="karriere.html">Karriere</a></div></details>
+      <a href="technik.html">Technik</a><div class="dd" tabindex="0"><span>Lösungen</span><div><a href="direktvermarkter.html">Direktvermarkter</a><a href="anlagenbetreiber.html">Anlagenbetreiber</a><a href="netzbetreiber.html">Netzbetreiber</a><a href="batteriespeicher.html">Batteriespeicher</a></div></div><a href="team.html">Team</a><a href="karriere.html">Karriere</a><a class="lang" href="en/index.html" hreflang="en">EN</a>
+  <a class="cta" href="mailto:hello@nuno-labs.de">Demo anfragen</a><details class="mm"><summary>Menü</summary><div><a href="technik.html">Technik</a><a href="direktvermarkter.html">Direktvermarkter</a><a href="anlagenbetreiber.html">Anlagenbetreiber</a><a href="netzbetreiber.html">Netzbetreiber</a><a href="batteriespeicher.html">Batteriespeicher</a><a href="team.html">Team</a><a href="karriere.html">Karriere</a><a href="en/index.html" hreflang="en">English</a></div></details>
     </header>
     <span class="hint" id="hint">Scrollen lässt die Zeit laufen</span>
     <div class="copy" id="copy">
@@ -149,14 +152,14 @@
   </div>
   <a class="more" href="technik.html" data-reveal>Mehr zur Technik</a>
   <section class="fcs">
-    <div class="fcs-h"><small data-reveal>Die Prognose</small><h2 data-reveal>So sieht eine Rampe aus, wenn man sie kommen sieht.</h2></div>
+    <div class="fcs-h"><small data-reveal>Die Prognose</small><h2 data-reveal>Ein echter Tag an einem echten Park.</h2></div>
     <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
-    <div class="i-top"><span>Solarpark Nord · 42 MWp</span><span>Prognose von <b data-out="time">11:00</b></span><span>Bis 2 h · Band 50 / 80 %</span></div>
+    <div class="i-top"><span>Solarpark in Süddeutschland · 18. November 2026</span><span>Prognose von <b data-out="time">09:55</b></span><span>Bis 2 h voraus</span></div>
     <div data-r6chart></div>
-    <div class="i-key"><span>Gemessen</span><span class="f">Nuno-Prognose</span><span class="n">Wettermodell</span><span class="b">Band 50 / 80 %</span></div>
-    <table class="i-ro"><tr><th>Jetzt</th><th>+15 min</th><th>+30 min</th><th>+1 h</th><th>+2 h</th><th>Rampe 15 min</th></tr>
-    <tr><td data-out="now">38,2</td><td class="fc" data-out="p15">36,0</td><td class="fc" data-out="p30">31,4</td><td class="fc" data-out="p60">30,0</td><td class="fc" data-out="p120">29,0</td><td class="fc" data-out="ramp">−6 %</td></tr></table>
-  </div><p class="note">Beispieldaten zur Illustration · Leistung in MW</p></div>
+    <div class="i-key"><span>Gemessen</span><span class="f">Nuno-Prognose</span><span class="l">Später gemessen</span></div>
+    <table class="i-ro"><tr><th>Jetzt</th><th>+20 min</th><th>+50 min</th><th>+80 min</th><th>+110 min</th><th>Rampe 20 min</th></tr>
+    <tr><td data-out="now">–</td><td class="fc" data-out="p20">–</td><td class="fc" data-out="p50">–</td><td class="fc" data-out="p80">–</td><td class="fc" data-out="p110">–</td><td class="fc" data-out="ramp">–</td></tr></table>
+  </div><p class="note">Echte Daten · Messung und Nuno-Prognose eines Solarparks, so wie sie zum jeweiligen Zeitpunkt ausgeliefert wurde · Leistung in % der Anlagenleistung</p></div>
   </section>
   <figure class="band"><div class="ph"><img src="assets/img/park-felder.jpg" alt="Solarpark zwischen Feldern aus der Luft" loading="lazy" style="object-position:50% 62%"></div></figure>
   <section class="sol" id="loesungen"><h2 data-reveal>Vier Branchen, eine Frage: Was liefert die Sonne gleich?</h2><div><a class="lrow" href="direktvermarkter.html" data-reveal><small>Handel</small><h3>Direktvermarkter</h3><p>Handeln Sie die Rampe, statt sie als Ausgleichsenergie zu bezahlen.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="anlagenbetreiber.html" data-reveal><small>Erzeugung</small><h3>Anlagenbetreiber</h3><p>Derselbe Park, besser prognostiziert, besser vermarktet.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="netzbetreiber.html" data-reveal><small>Netz</small><h3>Netzbetreiber</h3><p>Die Einspeisung der nächsten zwei Stunden, Park für Park.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="lrow" href="batteriespeicher.html" data-reveal><small>Speicher</small><h3>Batteriespeicher</h3><p>Co-Location fahren, als wüssten Sie, was die Sonne vorhat.</p><svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
@@ -298,6 +301,6 @@
   addEventListener('resize', fit); fit(); loop();
 })();
 </script>
-<script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/r6chart.js"></script>
+<script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/m1-beispiel.js"></script><script src="assets/r6chart.js"></script>
 </body>
 </html>

@@ -1,102 +1,89 @@
-/* Nuno Labs – R6 „Raster“: Prognose-Diagramm als Messschrieb (Beispieldaten).
-   Keine Karte, keine Kacheln: Achsen mit Strichen, Prognose als glatte Kurve, Unsicherheit als Quantilbänder 50 / 80 %,
-   Beschriftung direkt an den Linien, Ablesetabelle darunter. */
+/* Nuno Labs – R6 „Raster“: Prognose-Diagramm mit echten Daten (window.NUNO_M1 aus m1-beispiel.js).
+   Ein Park, ein Tag: gemessene Leistung und die M1-Prognose, die zum jeweiligen Zeitpunkt ausgeliefert wurde (5 bis 110 min voraus).
+   Die Zeit läuft durch den Tag; was später gemessen wurde, steht gepunktet daneben. Werte in % der Anlagenleistung. */
 (function () {
+  const D = window.NUNO_M1; if (!D) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = 240, YM = 50, T0 = 600;                       // 10:00 bis 14:00, Minuten
-  const clear = i => 30 + 14 * Math.sin(Math.PI * (0.18 + 0.64 * i / N));
-  const dips = [[62, .5, 8], [118, .3, 5], [150, .62, 11], [204, .28, 6]];
-  const kidx = i => { let v = 1; for (const [d, a, w] of dips) v -= a * Math.exp(-((i - d) ** 2) / (2 * w * w)); return v + .012 * Math.sin(i * 1.7) + .01 * Math.sin(i * .63); };
-  const act = i => clear(i) * kidx(i);
-  const nwp = i => clear(i) * .8 + 1.2 * Math.sin(i / 38);
-  const fc = (n, j) => {
-    const h = Math.min(1, (j - n) / 120), win = Math.round(1 + 6 * h);
-    let s = 0, c = 0; for (let q = j - win; q <= j + win; q++) { s += act(Math.max(0, Math.min(N, q))); c++; }
-    const w = .55 * h * h; return (s / c) * (1 - w) + nwp(j) * w;
-  };
-  const de = (v, d = 1) => v.toFixed(d).replace('.', ',');
+  const T0 = 7 * 60, N = (D.meas.length - 1) * D.step, YM = 70;        // 07:00 bis 16:00, Minuten
+  const ISS0 = 55;                                                    // erste Prognose 07:55
+  const EN = (document.documentElement.lang || 'de').startsWith('en');
+  const TX = EN ? { now: 'Now', fc: 'Nuno forecast', meas: 'Measured', in: 'in', aria: 'Real data from a solar park: measured output and Nuno forecast up to two hours ahead, through the day' }
+                : { now: 'Jetzt', fc: 'Nuno-Prognose', meas: 'Gemessen', in: 'in', aria: 'Echte Daten eines Solarparks: gemessene Leistung und Nuno-Prognose bis zwei Stunden voraus, im Tagesverlauf' };
+  const de = (v, d = 1) => EN ? v.toFixed(d) : v.toFixed(d).replace('.', ',');
   const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
-  let uid = 0;
+  /* glatte Linie durch Punkte (Catmull-Rom als Bézier) */
+  const smooth = pts => { let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1); }
+    return d; };
 
   function chart(el) {
     const NARROW = el.clientWidth < 620;
-    const W = NARROW ? 440 : 820, H = NARROW ? 300 : 330, L = NARROW ? 30 : 40, R = NARROW ? 10 : 118, T = 26, B = 30;
-    const X = i => L + (W - L - R) * i / N, Y = v => T + (H - T - B) * (1 - v / YM);
-    const id = 'r6c' + (++uid);
+    const W = NARROW ? 440 : 820, H = NARROW ? 300 : 330, L = NARROW ? 30 : 40, R = NARROW ? 10 : 104, T = 26, B = 30;
+    const X = m => L + (W - L - R) * m / N, Y = v => T + (H - T - B) * (1 - v / YM);
     let g = '';
     for (let v = 0; v <= YM; v += 10) {
       if (v) g += `<line class="k-guide" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>`;
       g += `<line class="k-axis" x1="${L - 5}" x2="${L}" y1="${Y(v)}" y2="${Y(v)}"/><text class="k-lab" x="${L - 9}" y="${Y(v) + 3.5}" text-anchor="end">${v}</text>`;
     }
-    g += `<text class="k-lab" x="${L - 9}" y="${T - 12}" text-anchor="end">MW</text>`;
+    g += `<text class="k-lab" x="${L - 9}" y="${T - 12}" text-anchor="end">%</text>`;
     g += `<line class="k-axis" x1="${L}" x2="${L}" y1="${T - 4}" y2="${H - B}"/><line class="k-axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
-    for (let i = 0; i <= N; i += 15) {
-      const major = i % (NARROW ? 60 : 30) === 0;
-      g += `<line class="k-axis" x1="${X(i)}" x2="${X(i)}" y1="${H - B}" y2="${H - B + (major ? 6 : 3)}"/>`;
-      if (major) g += `<text class="k-lab" x="${X(i)}" y="${H - B + 19}" text-anchor="middle">${hhmm(T0 + i)}</text>`;
+    for (let m = 0; m <= N; m += 30) {
+      const major = m % (NARROW ? 120 : 60) === 0;
+      g += `<line class="k-axis" x1="${X(m)}" x2="${X(m)}" y1="${H - B}" y2="${H - B + (major ? 6 : 3)}"/>`;
+      if (major) g += `<text class="k-lab" x="${X(m)}" y="${H - B + 19}" text-anchor="middle">${hhmm(T0 + m)}</text>`;
     }
-    const nwpPath = Array.from({ length: N + 1 }, (_, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(nwp(i)).toFixed(1)).join('');
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beispiel: gemessene Leistung, Wettermodell und Nuno-Prognose bis zwei Stunden voraus">
-      ${g}<path class="k-nwp" d="${nwpPath}"/>
-      <path class="k-b1"/><path class="k-b2"/><path class="k-act"/><path class="k-fc"/>
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${TX.aria}">
+      ${g}<path class="k-later"/><path class="k-act"/><path class="k-fc"/><g class="k-fcp"></g>
       <line class="k-now" y1="${T - 4}" y2="${H - B}"/><text class="k-nowlab" y="${T - 12}"></text><circle class="k-mark" r="4"/>
       <g class="k-ann"><line class="k-lead"/><text class="k-annt"></text></g>
-      <text class="k-end k-end-n">Wettermodell</text><text class="k-end k-end-f">Nuno-Prognose</text><text class="k-end k-end-a" text-anchor="end">Gemessen</text></svg>`;
+      <text class="k-end k-end-f">${TX.fc}</text><text class="k-end k-end-a" text-anchor="end">${TX.meas}</text></svg>`;
     const q = s => el.querySelector(s), wrap = el.closest('[data-chart-wrap]') || el;
-    const out = k => wrap.querySelector('[data-out="' + k + '"]');
-    const set = (k, t) => { const o = out(k); if (o && o.textContent !== t) o.textContent = t; };
+    const set = (k, t) => { const o = wrap.querySelector('[data-out="' + k + '"]'); if (o && o.textContent !== t) o.textContent = t; };
+    const MP = D.meas.map((v, i) => [i * D.step, v]);
+    q('.k-later').setAttribute('d', smooth(MP.map(([m, v]) => [X(m), Y(v)])));
+    const pred = (k, j) => { const a = D.fc[Math.floor(k)], b = D.fc[Math.min(D.fc.length - 1, Math.floor(k) + 1)], f = k - Math.floor(k); return a[j] * (1 - f) + b[j] * f; };
 
-    function frame(n) {
-      let a = '';
-      for (let i = 0; i <= n; i++) a += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(act(i)).toFixed(1);
-      const now = act(n); a += 'L' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1);
-      /* Prognose als glatte Kurve bis zwei Stunden voraus, Band wird mit dem Horizont breiter */
-      const end = Math.min(N, n + 120);
-      let f = 'M' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1), u9 = [[X(n), Y(now)]], l1 = [[X(n), Y(now)]], u7 = [[X(n), Y(now)]], l2 = [[X(n), Y(now)]], low = { v: now, j: n };
-      for (let j = Math.ceil(n); j <= end; j++) {
-        const v = fc(n, j), bw = .8 + 6.5 * Math.min(1, (j - n) / 120);
-        f += 'L' + X(j).toFixed(1) + ' ' + Y(v).toFixed(1);
-        /* Quantile: nach unten breiter als nach oben, weil neue Wolken nur Leistung kosten können */
-        u9.push([X(j), Y(v + bw * .75)]); l1.push([X(j), Y(Math.max(0, v - bw * 1.35))]); u7.push([X(j), Y(v + bw * .35)]); l2.push([X(j), Y(Math.max(0, v - bw * .6))]);
-        if (v < low.v) low = { v, j };
-      }
-      const pp = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
-      q('.k-act').setAttribute('d', a); q('.k-fc').setAttribute('d', f);
-      q('.k-b1').setAttribute('d', pp(u9) + pp(l1.reverse()).replace('M', 'L') + 'Z'); q('.k-b2').setAttribute('d', pp(u7) + pp(l2.reverse()).replace('M', 'L') + 'Z');
+    function frame(k) {
+      const n = ISS0 + k * 15;                                         // Ausgabezeitpunkt der Prognose
+      const past = MP.filter(([m]) => m <= n - 5), last = past[past.length - 1], now = last[1];
+      q('.k-act').setAttribute('d', smooth(past.map(([m, v]) => [X(m), Y(v)])));
+      const fp = [[X(last[0]), Y(now)]].concat(D.leads.map((l, j) => [X(n + l), Y(pred(k, j))]));
+      q('.k-fc').setAttribute('d', smooth(fp));
+      q('.k-fcp').innerHTML = fp.slice(1).map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
       const nx = X(n);
       q('.k-now').setAttribute('x1', nx); q('.k-now').setAttribute('x2', nx);
-      const nl = q('.k-nowlab'); nl.textContent = 'Jetzt ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
-      q('.k-mark').setAttribute('cx', nx); q('.k-mark').setAttribute('cy', Y(now));
+      const nl = q('.k-nowlab'); nl.textContent = TX.now + ' ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
+      q('.k-mark').setAttribute('cx', X(last[0])); q('.k-mark').setAttribute('cy', Y(now));
       /* größter vorhergesagter Einbruch, direkt am Diagramm vermerkt */
+      let low = { v: now, j: -1 }; D.leads.forEach((l, j) => { const v = pred(k, j); if (v < low.v) low = { v, j }; });
       const drop = (low.v - now) / now * 100, ann = q('.k-ann');
-      if (drop < -8 && low.j - n > 8) {
-        const lx = X(low.j), ly = Y(Math.max(0, low.v - 6.2)) + 6;
-        q('.k-lead').setAttribute('x1', lx); q('.k-lead').setAttribute('x2', lx); q('.k-lead').setAttribute('y1', Y(low.v) + 4); q('.k-lead').setAttribute('y2', ly);
-        const t = q('.k-annt'); t.textContent = '−' + Math.abs(drop).toFixed(0) + ' % in ' + Math.round(low.j - n) + ' min';
-        const right = lx < W - R - 120; t.setAttribute('x', right ? lx + 6 : lx - 6); t.setAttribute('y', ly + 4); t.setAttribute('text-anchor', right ? 'start' : 'end');
+      if (drop < -15 && low.j >= 0) {
+        const lx = X(n + D.leads[low.j]), ly = Math.min(H - B - 8, Y(low.v) + 30);
+        q('.k-lead').setAttribute('x1', lx); q('.k-lead').setAttribute('x2', lx); q('.k-lead').setAttribute('y1', Y(low.v) + 5); q('.k-lead').setAttribute('y2', ly);
+        const t = q('.k-annt'); t.textContent = '−' + Math.abs(drop).toFixed(0) + ' % ' + TX.in + ' ' + D.leads[low.j] + ' min';
+        const right = lx < W - R - 110; t.setAttribute('x', right ? lx + 6 : lx - 6); t.setAttribute('y', ly + 4); t.setAttribute('text-anchor', right ? 'start' : 'end');
         ann.style.opacity = 1;
       } else ann.style.opacity = 0;
-      /* Endbeschriftungen */
-      const en = q('.k-end-n'), ef = q('.k-end-f'), ea = q('.k-end-a');
+      const ef = q('.k-end-f'), ea = q('.k-end-a');
       if (!NARROW) {
-        let yn = Y(nwp(N)) + 4, yf = Y(fc(n, end)) + 4;
-        if (end < N) yf = Math.max(T, Y(fc(n, end)) - 10);
-        if (Math.abs(yn - yf) < 14) { if (yf < yn) yf = yn - 14; else yf = yn + 14; }
-        en.setAttribute('x', W - R + 10); en.setAttribute('y', yn);
-        ef.setAttribute('x', end < N ? X(end) + 6 : W - R + 10); ef.setAttribute('y', yf);
-        ea.setAttribute('x', nx - 10); ea.setAttribute('y', Math.max(T + 8, Y(Math.max(...[0, 5, 10].map(k => act(Math.max(0, n - k))))) - 10));
-        ea.style.opacity = n > 40 ? 1 : 0;
-      } else { en.style.display = ef.style.display = ea.style.display = 'none'; }
+        const e = fp[fp.length - 1]; ef.setAttribute('x', e[0] + 8); ef.setAttribute('y', e[1] + 4);
+        ea.setAttribute('x', X(last[0]) - 10); ea.setAttribute('y', Math.max(T + 8, Math.min(...past.slice(-3).map(([, v]) => Y(v))) - 12));
+        ea.style.opacity = past.length > 6 ? 1 : 0;
+      } else ef.style.display = ea.style.display = 'none';
       /* Ablesetabelle */
-      set('time', hhmm(T0 + n)); set('now', de(now));
-      [15, 30, 60, 120].forEach(k => set('p' + k, n + k <= N ? de(fc(n, n + k)) : '–'));
-      const r15 = (fc(n, Math.min(N, n + 15)) - now) / now * 100;
-      set('ramp', (r15 >= 0 ? '+' : '−') + Math.abs(r15).toFixed(0) + ' %');
+      set('time', hhmm(T0 + n)); set('now', de(now) + ' %');
+      [[20, 1], [50, 3], [80, 5], [110, 7]].forEach(([l, j]) => set('p' + l, de(pred(k, j)) + ' %'));
+      const r20 = (pred(k, 1) - now) / now * 100;
+      set('ramp', (r20 >= 0 ? '+' : '−') + Math.abs(r20).toFixed(0) + ' %');
     }
-    let n = 44; frame(RM ? 138 : n);
+    const KMAX = D.fc.length - 1;
+    let k = 4; frame(RM ? 8 : k);
     if (RM) return;
     let vis = false; new IntersectionObserver(e => vis = e[0].isIntersecting).observe(el);
-    (function loop() { if (vis) { n += .11; if (n > 214) n = 24; frame(n); } requestAnimationFrame(loop); })();
+    /* pro Viertelstunde kurz halten, dann weiterziehen */
+    let hold = 0;
+    (function loop() { if (vis) { if (hold > 0) hold--; else { const k0 = Math.floor(k); k += .012; if (Math.floor(k) !== k0) { k = Math.floor(k); hold = 70; } if (k > KMAX) { k = 0; hold = 70; } frame(k); } } requestAnimationFrame(loop); })();
   }
   document.querySelectorAll('[data-r6chart]').forEach(chart);
 })();

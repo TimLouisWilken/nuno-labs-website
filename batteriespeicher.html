@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+<link rel="alternate" hreflang="en" href="en/batteriespeicher.html">
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="assets/r6.css"><link rel="stylesheet" href="assets/r6chart.css">
+<style>.nav>a.lang.lang{display:inline-block;color:var(--muted);font-size:13px;letter-spacing:.04em}.nav>a.lang.lang:hover{color:var(--ink)}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><filter id="lb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs></svg>
@@ -18,8 +20,9 @@
   <a class="" href="technik.html">Technik</a>
   <div class="dd" tabindex="0"><span class="cur">Lösungen</span><div><a href="direktvermarkter.html">Direktvermarkter</a><a href="anlagenbetreiber.html">Anlagenbetreiber</a><a href="netzbetreiber.html">Netzbetreiber</a><a href="batteriespeicher.html">Batteriespeicher</a></div></div>
   <a class="" href="team.html">Team</a><a class="" href="karriere.html">Karriere</a>
+  <a class="lang" href="en/batteriespeicher.html" hreflang="en">EN</a>
   <a class="cta" href="mailto:hello@nuno-labs.de">Demo anfragen</a>
-  <details class="mm"><summary>Menü</summary><div><a href="technik.html">Technik</a><a href="direktvermarkter.html">Direktvermarkter</a><a href="anlagenbetreiber.html">Anlagenbetreiber</a><a href="netzbetreiber.html">Netzbetreiber</a><a href="batteriespeicher.html">Batteriespeicher</a><a href="team.html">Team</a><a href="karriere.html">Karriere</a></div></details>
+  <details class="mm"><summary>Menü</summary><div><a href="technik.html">Technik</a><a href="direktvermarkter.html">Direktvermarkter</a><a href="anlagenbetreiber.html">Anlagenbetreiber</a><a href="netzbetreiber.html">Netzbetreiber</a><a href="batteriespeicher.html">Batteriespeicher</a><a href="team.html">Team</a><a href="karriere.html">Karriere</a><a href="en/batteriespeicher.html" hreflang="en">English</a></div></details>
 </header>
 
 <section class="hero">
@@ -45,12 +48,12 @@
 <section class="sec">
   <div class="sec-h"><span class="lab" data-reveal>03 — Die Prognose</span><h2 data-reveal>Wo die Kurve fällt, wird der Anschluss frei.</h2></div>
   <div class="ind"><div class="instr" data-chart-wrap data-reveal>
-    <div class="i-top"><span>Solarpark Nord · 42 MWp</span><span>Prognose von <b data-out="time">11:00</b></span><span>Bis 2 h · Band 50 / 80 %</span></div>
+    <div class="i-top"><span>Solarpark in Süddeutschland · 18. November 2026</span><span>Prognose von <b data-out="time">09:55</b></span><span>Bis 2 h voraus</span></div>
     <div data-r6chart></div>
-    <div class="i-key"><span>Gemessen</span><span class="f">Nuno-Prognose</span><span class="n">Wettermodell</span><span class="b">Band 50 / 80 %</span></div>
-    <table class="i-ro"><tr><th>Jetzt</th><th>+15 min</th><th>+30 min</th><th>+1 h</th><th>+2 h</th><th>Rampe 15 min</th></tr>
-    <tr><td data-out="now">38,2</td><td class="fc" data-out="p15">36,0</td><td class="fc" data-out="p30">31,4</td><td class="fc" data-out="p60">30,0</td><td class="fc" data-out="p120">29,0</td><td class="fc" data-out="ramp">−6 %</td></tr></table>
-  </div><p class="note">Beispieldaten zur Illustration · Leistung in MW</p></div>
+    <div class="i-key"><span>Gemessen</span><span class="f">Nuno-Prognose</span><span class="l">Später gemessen</span></div>
+    <table class="i-ro"><tr><th>Jetzt</th><th>+20 min</th><th>+50 min</th><th>+80 min</th><th>+110 min</th><th>Rampe 20 min</th></tr>
+    <tr><td data-out="now">–</td><td class="fc" data-out="p20">–</td><td class="fc" data-out="p50">–</td><td class="fc" data-out="p80">–</td><td class="fc" data-out="p110">–</td><td class="fc" data-out="ramp">–</td></tr></table>
+  </div><p class="note">Echte Daten · Messung und Nuno-Prognose eines Solarparks, so wie sie zum jeweiligen Zeitpunkt ausgeliefert wurde · Leistung in % der Anlagenleistung</p></div>
 </section>
 
 <section class="sec">
@@ -65,6 +68,6 @@
 <section class="end"><h2 data-reveal>Sehen Sie die Prognose an einem Ihrer eigenen Parks.</h2><a class="btn" href="mailto:hello@nuno-labs.de" data-reveal>Demo anfragen <svg viewBox="0 0 14 14"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></section>
 <footer class="foot"><span>Nuno Labs · TUM Spin-off, München · gefördert durch EXIST</span><a href="technik.html">Technik</a><a href="team.html">Team</a><a href="karriere.html">Karriere</a><a href="mailto:hello@nuno-labs.de">hello@nuno-labs.de</a><a href="https://www.linkedin.com/company/108688273/">LinkedIn</a><a href="https://nuno-labs.de/impressum">Impressum</a><a href="assets/img/QUELLEN.txt">Bildquellen</a></footer>
 </div>
-<script src="assets/halftone-clouds.js"></script><script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/r6chart.js"></script>
+<script src="assets/halftone-clouds.js"></script><script src="assets/raster.js"></script><script src="assets/nuno.js"></script><script src="assets/m1-beispiel.js"></script><script src="assets/r6chart.js"></script>
 </body>
 </html>

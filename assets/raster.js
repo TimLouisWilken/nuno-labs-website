@@ -3,7 +3,10 @@
   const SP = 12, ROW = SP * .866, RMAX = 5.6, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const COL = [null, '#141312', '#F26938', '#0097B2', '#F38D03', 'rgba(20,19,18,.3)'];
   const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const de = v => v.toFixed(1).replace('.', ',');
+  const EN = (document.documentElement.lang || 'de').startsWith('en');
+  const de = v => EN ? v.toFixed(1) : v.toFixed(1).replace('.', ',');
+  const TR = { 'Sonne verdeckt': 'Sun covered', 'Sonne frei': 'Sun clear', 'Sensor-Hub': 'Sensor hub', 'Leistung ': 'Output ', 'Netzknoten · ': 'Grid node · ', 'Netzanschluss': 'Grid connection', 'frei für den Speicher': 'free for the battery', 'PV-Einspeisung': 'PV feed-in', 'Zeit →': 'Time →' };
+  const tr = t => EN ? (TR[t] || t) : t;
   const MAPS = {}; if (window.NUNO_CLOUDS) for (const k in NUNO_CLOUDS) { const m = NUNO_CLOUDS[k], b = atob(m.d), d = new Float32Array(b.length); for (let i = 0; i < b.length; i++) d[i] = b.charCodeAt(i) / 255; MAPS[k] = { w: m.w, h: m.h, r: m.r, d }; }
   function smp(k, u, v) {
     const m = MAPS[k]; if (!m || u < 0 || u > 1 || v < 0 || v > 1) return 0;
@@ -30,7 +33,7 @@
           ctx.globalAlpha = 1 - cv; ctx.fillStyle = COL[2]; ctx.beginPath(); ctx.arc(S[0], S[1], 26 * s, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
           ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(S[0], S[1], 54 * s, 0, 6.283); ctx.stroke();
           ctx.beginPath(); for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180, r0 = 64 * s, r1 = (a % 45 ? 71 : 79) * s; ctx.moveTo(S[0] + r0 * Math.cos(r), S[1] + r0 * Math.sin(r)); ctx.lineTo(S[0] + r1 * Math.cos(r), S[1] + r1 * Math.sin(r)); } ctx.stroke();
-          label(ctx, cv > .5 ? 'Sonne verdeckt' : 'Sonne frei', S[0] + 62 * s, S[1] - 50 * s, '#141312');
+          label(ctx, cv > .5 ? tr('Sonne verdeckt') : tr('Sonne frei'), S[0] + 62 * s, S[1] - 50 * s, '#141312');
         }
       };
     },
@@ -46,7 +49,7 @@
         },
         after(ctx) {
           const hx = x0 - 22, hy = y0 + rows * bh + (rows - 1) * gy + 18; ctx.fillStyle = COL[2]; ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 6.283); ctx.fill(); ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 6.283); ctx.stroke();
-          label(ctx, 'Sensor-Hub', hx + 18, hy + 4, '#141312'); label(ctx, 'Leistung ' + de(38.6 * (1 - .7 * (n ? sum / n : 0))) + ' MW', W - x0 + 22 - 22, hy + 4, '#141312', 'right');
+          label(ctx, tr('Sensor-Hub'), hx + 18, hy + 4, '#141312'); label(ctx, tr('Leistung ') + de(38.6 * (1 - .7 * (n ? sum / n : 0))) + ' MW', W - x0 + 22 - 22, hy + 4, '#141312', 'right');
         }
       };
     },
@@ -64,7 +67,7 @@
         after(ctx) {
           ctx.fillStyle = '#F0F1F5'; ctx.beginPath(); ctx.arc(hub[0], hub[1], 22, 0, 6.283); ctx.fill(); ctx.strokeStyle = COL[2]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hub[0], hub[1], 14, 0, 6.283); ctx.stroke(); ctx.fillStyle = COL[2]; ctx.beginPath(); ctx.arc(hub[0], hub[1], 5, 0, 6.283); ctx.fill();
           let tot = 0; P.forEach((p, i) => { const v = p[2] * (1 - .7 * sh(p[0], p[1])); tot += v; label(ctx, 'Park ' + 'ABCDE'[i] + ' · ' + de(v) + ' MW', p[0], p[1] + R + 16, '#141312', 'center'); });
-          label(ctx, 'Netzknoten · ' + de(tot) + ' MW', hub[0], hub[1] + 38, '#F26938', 'center');
+          label(ctx, tr('Netzknoten · ') + de(tot) + ' MW', hub[0], hub[1] + 38, '#F26938', 'center');
         }
       };
     },
@@ -75,7 +78,7 @@
         cell(x, y) { if (y < y0 || y > y1) return [.8, 5]; return y > y1 - lev(x) * (y1 - y0) ? [RMAX * .66, 1] : [2.5, 2]; },
         after(ctx) {
           ctx.strokeStyle = '#141312'; ctx.lineWidth = 1; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(0, y0 - 9); ctx.lineTo(W, y0 - 9); ctx.stroke(); ctx.setLineDash([]);
-          label(ctx, 'Netzanschluss', 4, y0 - 17, '#141312'); label(ctx, 'frei für den Speicher', W - 4, y0 - 17, '#F26938', 'right'); label(ctx, 'PV-Einspeisung', 4, y1 + 22, '#141312'); label(ctx, 'Zeit →', W - 4, y1 + 22, '#77726a', 'right');
+          label(ctx, tr('Netzanschluss'), 4, y0 - 17, '#141312'); label(ctx, tr('frei für den Speicher'), W - 4, y0 - 17, '#F26938', 'right'); label(ctx, tr('PV-Einspeisung'), 4, y1 + 22, '#141312'); label(ctx, tr('Zeit →'), W - 4, y1 + 22, '#77726a', 'right');
         }
       };
     },
