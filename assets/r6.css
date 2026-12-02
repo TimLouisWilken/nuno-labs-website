@@ -129,3 +129,7 @@ h1,h2,h3{font-weight:500;letter-spacing:-.022em;line-height:1.14;margin:0;text-w
 @media(max-width:900px){.cal{grid-template-columns:1fr}.cal-i{border-right:0;border-bottom:1px solid var(--line)}.cal-s{border-left:0;border-top:1px solid var(--line)}.cal-t{grid-template-columns:repeat(2,1fr)}}
 
 .note .tl{font-size:inherit!important;letter-spacing:inherit;font-weight:inherit;line-height:inherit}
+
+/* Stellen: Abschnitt „Was daran schwer ist“ */
+.prose .hard{margin:0 0 18px}.prose .hard h3{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0 0 4px;color:var(--ink)}.prose .hard p{margin:0}
+.prose>p:not(.intro){margin:0 0 14px}
