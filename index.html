@@ -103,6 +103,7 @@
 .copy small,.fcs-h small,.three small,.lrow small,.hud header>span,.hud footer{font-size:11px}
 .say h2 em{font-style:normal;color:var(--muted)}
 .hud header b{font-size:24px!important;letter-spacing:-.02em!important}.hud footer span::before{height:0!important;border-top:1.5px solid var(--ink)}.hud footer span+span::before{border-color:var(--accent)}.hud footer .bnd::before{height:9px!important;border-top:0!important;background:var(--accent)!important;opacity:.35}
+.three .ph::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.32;pointer-events:none}.three .ph img{filter:saturate(.92) contrast(1.03)}
 </style>
 <style>.nav>a.lang.lang{display:inline-block;color:var(--muted);font-size:13px;letter-spacing:.04em}.nav>a.lang.lang:hover{color:var(--ink)}</style>
 </head>
@@ -145,9 +146,9 @@
     <h2 data-reveal>Nuno Labs baut hardwarebasierte Kurzfristprognosen für Solarparks. <em>Mit einer eigenen Kamera am Standort, die jede Wolke kommen sieht.</em></h2>
   </section>
   <div class="three">
-    <div data-reveal><div class="ph"><img src="assets/img/wolke-sonne.jpg" alt="Wolke am blauen Himmel" loading="lazy" style="object-position:35% 50%"></div><small>Sensor-Hub</small><h3>Eine Kamera, die den ganzen Himmel sieht.</h3><p>Der Sensor-Hub steht am Park und beobachtet den Himmel von Horizont zu Horizont.</p></div>
-    <div data-reveal style="--d:.08s"><div class="ph"><img src="assets/img/sonne-hinter-wolke.jpg" alt="Sonne hinter einer Wolke" loading="lazy" style="object-position:50% 50%"></div><small>Modell</small><h3>Aus Wolken werden Megawatt.</h3><p>Das Modell erkennt jede Wolke, verfolgt ihre Zugbahn und berechnet, wann ihr Schatten die Module trifft.</p></div>
-    <div data-reveal style="--d:.16s"><div class="ph"><img src="assets/img/park-weit.jpg" alt="Solarpark aus der Luft" loading="lazy" style="object-position:50% 80%"></div><small>Prognose</small><h3>Die Zahl kommt dort an, wo Sie entscheiden.</h3><p>Leistung je Viertelstunde, bis zwei Stunden voraus, per API in Ihr Handels- oder Leitsystem.</p></div>
+    <div data-reveal><div class="ph"><img src="assets/img/gewitterwolke-licht.jpg" alt="Gewitterwolke mit Licht dahinter" loading="lazy" style="object-position:50% 45%"></div><small>Sensor-Hub</small><h3>Eine Kamera, die den ganzen Himmel sieht.</h3><p>Der Sensor-Hub steht am Park und beobachtet den Himmel von Horizont zu Horizont.</p></div>
+    <div data-reveal style="--d:.08s"><div class="ph"><img src="assets/img/sonne-dunkle-wolken.jpg" alt="Sonne glüht durch dunkle Wolken" loading="lazy" style="object-position:50% 50%"></div><small>Modell</small><h3>Aus Wolken werden Megawatt.</h3><p>Das Modell erkennt jede Wolke, verfolgt ihre Zugbahn und berechnet, wann ihr Schatten die Module trifft.</p></div>
+    <div data-reveal style="--d:.16s"><div class="ph"><img src="assets/img/modulreihen-dunkel.jpg" alt="Modulreihen eines Solarparks" loading="lazy" style="object-position:50% 50%"></div><small>Prognose</small><h3>Die Zahl kommt dort an, wo Sie entscheiden.</h3><p>Leistung je Viertelstunde, bis zwei Stunden voraus, per API in Ihr Handels- oder Leitsystem.</p></div>
   </div>
   <a class="more" href="technik.html" data-reveal>Mehr zur Technik</a>
   <section class="fcs">
