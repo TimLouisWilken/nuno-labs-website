@@ -27,7 +27,7 @@ h1,h2,h3{font-weight:500;letter-spacing:-.022em;line-height:1.14;margin:0;text-w
 .acts{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:30px}
 .fig{position:relative;margin:0}
 .fig .rs{position:relative;aspect-ratio:1.12}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.fig::before,.fig::after{content:"";position:absolute;width:26px;height:26px;border:1.5px solid var(--ink);z-index:2}
+.fig::before,.fig::after{content:none}
 .fig::before{left:-10px;top:-10px;border-right:0;border-bottom:0}.fig::after{right:-10px;bottom:22px;border-left:0;border-top:0}
 .fig figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:12px}
 
