@@ -1,5 +1,5 @@
 /* Nuno Labs – R6 „Raster“: Prognose-Diagramm als Messschrieb (Beispieldaten).
-   Keine Karte, keine Kacheln: Achsen mit Strichen, Prognose als 15-Minuten-Treppe, Unsicherheit als Punktraster,
+   Keine Karte, keine Kacheln: Achsen mit Strichen, Prognose als glatte Kurve, Unsicherheit als Punktraster,
    Beschriftung direkt an den Linien, Ablesetabelle darunter. */
 (function () {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,13 +36,13 @@
       if (major) g += `<text class="k-lab" x="${X(i)}" y="${H - B + 19}" text-anchor="middle">${hhmm(T0 + i)}</text>`;
     }
     const nwpPath = Array.from({ length: N + 1 }, (_, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(nwp(i)).toFixed(1)).join('');
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beispiel: gemessene Leistung, Wettermodell und Nuno-Prognose in Viertelstunden bis zwei Stunden voraus">
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beispiel: gemessene Leistung, Wettermodell und Nuno-Prognose bis zwei Stunden voraus">
       <defs><pattern id="${id}p" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.05" class="k-dotfill"/></pattern></defs>
       ${g}<path class="k-nwp" d="${nwpPath}"/>
       <path class="k-band" fill="url(#${id}p)"/><path class="k-act"/><path class="k-fc"/>
-      <line class="k-now" y1="${T - 4}" y2="${H - B}"/><text class="k-nowlab" y="${T - 12}"></text><rect class="k-mark" width="7" height="7"/>
+      <line class="k-now" y1="${T - 4}" y2="${H - B}"/><text class="k-nowlab" y="${T - 12}"></text><circle class="k-mark" r="4"/>
       <g class="k-ann"><line class="k-lead"/><text class="k-annt"></text></g>
-      <text class="k-end k-end-n">Wettermodell</text><text class="k-end k-end-f">Nuno, 15 min</text><text class="k-end k-end-a" text-anchor="end">Gemessen</text></svg>`;
+      <text class="k-end k-end-n">Wettermodell</text><text class="k-end k-end-f">Nuno-Prognose</text><text class="k-end k-end-a" text-anchor="end">Gemessen</text></svg>`;
     const q = s => el.querySelector(s), wrap = el.closest('[data-chart-wrap]') || el;
     const out = k => wrap.querySelector('[data-out="' + k + '"]');
     const set = (k, t) => { const o = out(k); if (o && o.textContent !== t) o.textContent = t; };
@@ -51,14 +51,14 @@
       let a = '';
       for (let i = 0; i <= n; i++) a += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(act(i)).toFixed(1);
       const now = act(n); a += 'L' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1);
-      /* Prognose in Viertelstunden: Stufe gilt von Viertelstunde zu Viertelstunde, ab der laufenden */
+      /* Prognose als glatte Kurve bis zwei Stunden voraus, Band wird mit dem Horizont breiter */
       const end = Math.min(N, n + 120);
-      let f = 'M' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1), up = [], lo = [], low = { v: now, j: n };
-      for (let s = Math.floor(n / 15) * 15; s < end; s += 15) {
-        const a0 = Math.max(n, s), a1 = Math.min(end, s + 15), mid = (a0 + a1) / 2, v = [0, .25, .5, .75, 1].reduce((s, k) => s + fc(n, a0 + (a1 - a0) * k), 0) / 5, bw = .6 + 5.5 * Math.min(1, (mid - n) / 120);
-        f += 'L' + X(a0).toFixed(1) + ' ' + Y(v).toFixed(1) + 'L' + X(a1).toFixed(1) + ' ' + Y(v).toFixed(1);
-        up.push([X(a0), Y(v + bw)], [X(a1), Y(v + bw)]); lo.push([X(a0), Y(Math.max(0, v - bw))], [X(a1), Y(Math.max(0, v - bw))]);
-        if (v < low.v) low = { v, j: mid };
+      let f = 'M' + X(n).toFixed(1) + ' ' + Y(now).toFixed(1), up = [[X(n), Y(now)]], lo = [[X(n), Y(now)]], low = { v: now, j: n };
+      for (let j = Math.ceil(n); j <= end; j++) {
+        const v = fc(n, j), bw = .6 + 5.5 * Math.min(1, (j - n) / 120);
+        f += 'L' + X(j).toFixed(1) + ' ' + Y(v).toFixed(1);
+        up.push([X(j), Y(v + bw)]); lo.push([X(j), Y(Math.max(0, v - bw))]);
+        if (v < low.v) low = { v, j };
       }
       const pp = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
       q('.k-act').setAttribute('d', a); q('.k-fc').setAttribute('d', f);
@@ -66,7 +66,7 @@
       const nx = X(n);
       q('.k-now').setAttribute('x1', nx); q('.k-now').setAttribute('x2', nx);
       const nl = q('.k-nowlab'); nl.textContent = 'Jetzt ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
-      q('.k-mark').setAttribute('x', nx - 3.5); q('.k-mark').setAttribute('y', Y(now) - 3.5);
+      q('.k-mark').setAttribute('cx', nx); q('.k-mark').setAttribute('cy', Y(now));
       /* größter vorhergesagter Einbruch, direkt am Diagramm vermerkt */
       const drop = (low.v - now) / now * 100, ann = q('.k-ann');
       if (drop < -8 && low.j - n > 8) {
