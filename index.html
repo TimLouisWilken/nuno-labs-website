@@ -187,15 +187,26 @@
   const cov = (c, u, sh = 0) => { const a = c.t0 * MIN + sh, b = c.t1 * MIN + sh; return ss(a, a + RAMP, u) * (1 - ss(b - RAMP, b, u)); };
   const cover = p => Math.min(1, HIT.reduce((s, c) => s + cov(c, p * MIN), 0));
   const clr = u => 1 - .0000042 * u * u + .012 * Math.sin(u / 11) + .008 * Math.sin(u / 4.3 + 1);
-  const power = p => PMAX * clr(p * MIN) * (1 - DEPTH * cover(p)) + .2 * Math.sin(p * 90) + .12 * Math.sin(p * 37);
-  /* Probabilistische Prognose als Ensemble: nur Wolken, die die Kamera schon erfasst hat, gehen ein.
-     Zeitpunkt und Tiefe des Einbruchs streuen mit dem Horizont; jenseits des Kamerablicks kommen unbekannte Wolken als Abwärtsrisiko dazu. */
-  const M = 15, iz = q => { const t = Math.sqrt(-2 * Math.log(q < .5 ? q : 1 - q)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return q < .5 ? -z : z; };
-  const ZT = [], ZD = [], ZR = []; for (let i = 0; i < M; i++) { ZT.push(iz((i + .5) / M)); ZD.push(iz(((i * 7) % M + .5) / M)); ZR.push(iz(((i * 11 + 4) % M + .5) / M)); }
+  /* Einbrüche über den ganzen Horizont: Wolke 02 und 04 aus dem Bild, danach Wolken, die die Kamera noch nicht sieht
+     (Zeit in Minuten, Tiefe 0–1, Rampe in Minuten). Jeder Einbruch hat eine eigene Tiefe und innen eine unruhige Struktur. */
+  const EV = [{ c: C[1], d: .72 }, { c: C[3], d: .48 }, { a: 40, b: 45, d: .36, r: 1.5 }, { a: 52, b: 62, d: .62, r: 2.5 }, { a: 68, b: 72, d: .42, r: 1.2 },
+    { a: 79, b: 92, d: .5, r: 4 }, { a: 100, b: 106, d: .72, r: 1.8 }, { a: 114, b: 119, d: .34, r: 2 }, { a: 126, b: 138, d: .6, r: 3.5 }]
+    .map((e, k) => e.c ? { a: e.c.t0 * MIN, b: e.c.t1 * MIN, d: e.d, r: RAMP, c: e.c, ph: k * 1.9 } : { ...e, r: Math.max(e.r, (e.b - e.a) * .4), ph: k * 1.9 });
+  const evc = (e, u, sh) => { const a = e.a + sh, b = e.b + sh; if (u < a - .1 || u > b + .1) return 0; return ss(a, a + e.r, u) * (1 - ss(b - e.r, b, u)) * (.82 + .18 * Math.sin((u - a) * 1.4 + e.ph)); };
+  const att = u => EV.reduce((s, e) => s * (1 - e.d * evc(e, u, 0)), 1);
+  const power = p => PMAX * clr(p * MIN) * att(p * MIN) + .2 * Math.sin(p * 90) + .12 * Math.sin(p * 37);
+  /* Probabilistische Prognose als Ensemble: Zeitpunkt und Tiefe jedes Einbruchs streuen. Wolken, die die Kamera schon erfasst hat,
+     sind eng bestimmt; spätere Wolken unsicherer, und die Unsicherheit wächst mit dem Horizont. */
+  const M = 41, iz = q => { const t = Math.sqrt(-2 * Math.log(q < .5 ? q : 1 - q)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return q < .5 ? -z : z; };
+  const Z = []; for (let i = 0; i < M; i++) Z.push(iz((i + .5) / M));
+  const zz = (i, k, s) => Z[(i * (2 * k + 3) + k * s + s) % M];
   const qs = (a, q) => { const k = q * (a.length - 1), i = Math.floor(k), f = k - i; return a[i] + (a[Math.min(a.length - 1, i + 1)] - a[i]) * f; };
-  function ens(p, tau) { const u = p * MIN + tau, known = HIT.filter(c => p >= c.det), base = PMAX * clr(u), st = .4 + .06 * tau, out = [];
-    for (let i = 0; i < M; i++) { let k = 0; for (const c of known) k += cov(c, u, ZT[i] * st); const dep = DEPTH * (1 + .16 * ZD[i] * Math.min(1, tau / 15));
-      out.push(Math.max(0, Math.min(41, base * (1 - dep * Math.min(1, k)) * (1 - Math.max(0, -ZR[i]) * .2 * ss(12, 70, tau))))); }
+  function ens(p, tau) { const now = p * MIN, u = now + tau, base = PMAX * clr(u), out = [];
+    for (let i = 0; i < M; i++) { let v = base;
+      EV.forEach((e, k) => { const lead = Math.max(0, e.a - now), seen = e.c && p >= e.c.det, st = seen ? .25 + .03 * lead : .6 + .03 * lead;
+        const dep = Math.min(.95, e.d * (1 + (seen ? .1 : .28) * zz(i, k, 1) * Math.min(1, lead / 10)));
+        v *= 1 - dep * evc(e, u, zz(i, k, 2) * st); });
+      out.push(Math.max(0, Math.min(41, v))); }
     return out.sort((x, y) => x - y); }
   const gx = tau => 4 + 312 * (tau + BACK) / (BACK + AHEAD), gy = v => 78 - (v / 42) * 70;
   { let h = ''; [[0, 'jetzt', 'middle'], [30, '+30 min', 'middle'], [60, '+1 h', 'middle'], [90, '+1,5 h', 'middle'], [120, '+2 h', 'end']].forEach(([m, l, an]) => { const x = gx(m).toFixed(1); if (m) h += `<line class="tk" x1="${x}" x2="${x}" y1="8" y2="82"/>`; h += `<text x="${x}" y="95" text-anchor="${an}">${l}</text>`; }); $('ax').innerHTML = h; }
@@ -255,9 +266,13 @@
     let m = ''; const now = p * MIN;
     for (let tau = -BACK; tau < 0; tau += .5) m += (m ? 'L' : 'M') + gx(tau).toFixed(1) + ' ' + gy(power((now + tau) / MIN)).toFixed(1);
     const y0 = gy(power(p)).toFixed(1), x0 = gx(0).toFixed(1); m += 'L' + x0 + ' ' + y0;
+    /* Quantile je halbe Minute, leicht geglättet, damit die Bänder nicht flattern */
+    const T = [], Q = [[], [], [], [], []], QQ = [.1, .25, .5, .75, .9];
+    for (let tau = .5; tau <= AHEAD + .01; tau += .5) { const e = ens(p, tau); T.push(tau); QQ.forEach((q, j) => Q[j].push(qs(e, q))); }
+    const sm = a => a.map((_, i) => { let s = 0, c = 0; for (let k = -3; k <= 3; k++) { const v = a[i + k]; if (v !== undefined && (i > 6 || k >= 0 || i + k >= 0)) { const w = 4 - Math.abs(k); s += v * w; c += w; } } return s / c; });
+    const S = Q.map((a, j) => j === 2 ? a : sm(a)), P = (j, i) => gx(T[i]).toFixed(1) + ' ' + gy(S[j][i]).toFixed(1);
     let f = 'M' + x0 + ' ' + y0, u9 = '', u7 = '', l1 = '', l2 = '';
-    for (let tau = .5; tau <= AHEAD + .01; tau += .5) { const e = ens(p, tau), x = gx(tau).toFixed(1), Y = q => gy(qs(e, q)).toFixed(1);
-      f += 'L' + x + ' ' + Y(.5); u9 += 'L' + x + ' ' + Y(.9); u7 += 'L' + x + ' ' + Y(.75); l1 = 'L' + x + ' ' + Y(.1) + l1; l2 = 'L' + x + ' ' + Y(.25) + l2; }
+    for (let i = 0; i < T.length; i++) { f += 'L' + P(2, i); u9 += 'L' + P(4, i); u7 += 'L' + P(3, i); l1 = 'L' + P(0, i) + l1; l2 = 'L' + P(1, i) + l2; }
     $('me').setAttribute('d', m); $('fc').setAttribute('d', f);
     $('b1').setAttribute('d', 'M' + x0 + ' ' + y0 + u9 + l1 + 'Z'); $('b2').setAttribute('d', 'M' + x0 + ' ' + y0 + u7 + l2 + 'Z');
     $('nowl').setAttribute('x1', x0); $('nowl').setAttribute('x2', x0); $('dot').setAttribute('cx', x0); $('dot').setAttribute('cy', y0);
