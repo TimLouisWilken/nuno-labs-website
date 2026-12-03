@@ -2,6 +2,11 @@
    Ein Park, ein Tag: gemessene Leistung und die M1-Prognose, die zum jeweiligen Zeitpunkt ausgeliefert wurde (5 bis 110 min voraus).
    Die Zeit läuft durch den Tag; was später gemessen wurde, steht gepunktet daneben. Werte in % der Anlagenleistung. */
 (function () {
+  /* Variante zum Vergleichen: ?variante=live oder ?variante=validierung lädt assets/m1-beispiel-<variante>.js statt der Standarddaten */
+  const VAR = new URLSearchParams(location.search).get('variante'), ME = document.currentScript;
+  if (VAR && /^[a-z]+$/.test(VAR) && ME) { const s = document.createElement('script'); s.src = ME.src.replace(/r6chart\.js.*$/, 'm1-beispiel-' + VAR + '.js'); s.onload = run; document.head.appendChild(s); }
+  else run();
+  function run() {
   const D = window.NUNO_M1; if (!D) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Takt und Achsen kommen aus den Daten: Messung alle D.step min ab D.t0, Prognose alle D.istep min ab D.issue0, Vorläufe D.leads */
@@ -29,8 +34,8 @@
     }
     g += `<text class="k-lab" x="${L - 9}" y="${T - 12}" text-anchor="end">%</text>`;
     g += `<line class="k-axis" x1="${L}" x2="${L}" y1="${T - 4}" y2="${H - B}"/><line class="k-axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
-    for (let m = 0; m <= N; m += 30) {
-      const major = m % (NARROW ? 120 : 60) === 0;
+    for (let m = (30 - T0 % 30) % 30; m <= N; m += 30) {
+      const major = (T0 + m) % (NARROW ? 120 : 60) === 0;
       g += `<line class="k-axis" x1="${X(m)}" x2="${X(m)}" y1="${H - B}" y2="${H - B + (major ? 6 : 3)}"/>`;
       if (major) g += `<text class="k-lab" x="${X(m)}" y="${H - B + 19}" text-anchor="middle">${hhmm(T0 + m)}</text>`;
     }
@@ -41,6 +46,11 @@
       <text class="k-end k-end-f">${TX.fc}</text><text class="k-end k-end-a" text-anchor="end">${TX.meas}</text></svg>`;
     const q = s => el.querySelector(s), wrap = el.closest('[data-chart-wrap]') || el;
     const set = (k, t) => { const o = wrap.querySelector('[data-out="' + k + '"]'); if (o && o.textContent !== t) o.textContent = t; };
+    /* Beschriftungen, die von den Daten abhängen (Datum, Vorläufe der Tabelle, Bildunterschrift) */
+    const lang = EN ? 'en' : 'de', top = wrap.querySelector('.i-top span');
+    if (D.head && top) top.textContent = D.head[lang];
+    if (D.collab) wrap.querySelectorAll('.i-ro th').forEach((th, i) => { if (i >= 1 && i <= D.collab.length) th.textContent = D.collab[i - 1]; if (D.ramplab && i === 5) th.textContent = D.ramplab[lang]; });
+    const note = wrap.nextElementSibling; if (D.cap && note && note.classList.contains('note')) note.textContent = D.cap[lang];
     const MP = D.meas.map((v, i) => [i * D.step, v]);
     q('.k-later').setAttribute('d', smooth(MP.map(([m, v]) => [X(m), Y(v)])));
     /* Prognose an festen Uhrzeiten: Jeder Wert gehört zu einem Zeitpunkt T, nicht zu einem Vorlauf. Zwischen zwei Ausgaben
@@ -92,7 +102,7 @@
       /* Ablesetabelle */
       set('time', hhmm(T0 + n)); set('now', de(now) + ' %');
       COLS.forEach(([l, j]) => set('p' + l, de(pred(k, j)) + ' %'));
-      const r20 = (pred(k, Math.max(0, D.leads.indexOf(15))) - now) / now * 100;
+      const r20 = (pred(k, D.rampj ?? Math.max(0, D.leads.indexOf(15))) - now) / now * 100;
       set('ramp', (r20 >= 0 ? '+' : '−') + Math.abs(r20).toFixed(0) + ' %');
     }
     let k = 2; frame(RM ? (D.rm ?? 16) : k);
@@ -105,4 +115,5 @@
       requestAnimationFrame(loop); })(0);
   }
   document.querySelectorAll('[data-r6chart]').forEach(chart);
+  }
 })();
