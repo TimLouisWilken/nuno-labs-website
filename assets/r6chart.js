@@ -2,12 +2,15 @@
    Ein Park, ein Tag: gemessene Leistung und die M1-Prognose, die zum jeweiligen Zeitpunkt ausgeliefert wurde (5 bis 110 min voraus).
    Die Zeit läuft durch den Tag; was später gemessen wurde, steht gepunktet daneben. Werte in % der Anlagenleistung. */
 (function () {
-  /* Variante zum Vergleichen: ?variante=live oder ?variante=validierung lädt assets/m1-beispiel-<variante>.js statt der Standarddaten */
-  const VAR = new URLSearchParams(location.search).get('variante'), ME = document.currentScript;
-  if (VAR && /^[a-z]+$/.test(VAR) && ME) { const s = document.createElement('script'); s.src = ME.src.replace(/r6chart\.js.*$/, 'm1-beispiel-' + VAR + '.js'); s.onload = run; document.head.appendChild(s); }
-  else run();
-  function run() {
-  const D = window.NUNO_M1; if (!D) return;
+  /* Datenquelle je Diagramm: data-variante="live" am Element (oder ?variante=… in der Adresse) lädt assets/m1-beispiel-<variante>.js,
+     sonst gelten die Standarddaten aus m1-beispiel.js. Die Dateien werden nacheinander geladen, weil jede window.NUNO_M1 setzt. */
+  const URLV = new URLSearchParams(location.search).get('variante'), ME = document.currentScript, BASE = ME ? ME.src.replace(/r6chart\.js.*$/, '') : 'assets/';
+  const DEF = window.NUNO_M1, cache = {};
+  const load = v => cache[v] || (cache[v] = new Promise(res => { const s = document.createElement('script'); s.src = BASE + 'm1-beispiel-' + v + '.js';
+    s.onload = () => { const d = window.NUNO_M1; window.NUNO_M1 = DEF; res(d); }; s.onerror = () => res(null); document.head.appendChild(s); }));
+  (async () => { for (const el of document.querySelectorAll('[data-r6chart]')) {
+    const v = el.dataset.variante || URLV, D = v && /^[a-z]+$/.test(v) ? await load(v) : DEF; if (D) run(D, el); } })();
+  function run(D, EL) {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Takt und Achsen kommen aus den Daten: Messung alle D.step min ab D.t0, Prognose alle D.istep min ab D.issue0, Vorläufe D.leads */
   const T0 = D.t0 ?? 7 * 60, N = (D.meas.length - 1) * D.step, YM = D.ym || 60;
@@ -84,7 +87,7 @@
       const nl = q('.k-nowlab'); nl.textContent = TX.now + ' ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
       q('.k-mark').setAttribute('cx', X(last[0])); q('.k-mark').setAttribute('cy', Y(now));
       /* größter vorhergesagter Einbruch, direkt am Diagramm vermerkt */
-      let low = { v: now, j: -1 }; D.leads.forEach((l, j) => { const v = pred(k, j); if (v < low.v) low = { v, j }; });
+      let low = { v: now, j: -1 }; D.leads.forEach((l, j) => { if (l < 15) return; const v = pred(k, j); if (v < low.v) low = { v, j }; });
       const drop = (low.v - now) / now * 100, ann = q('.k-ann');
       if (drop < -15 && low.j >= 0) {
         const lx = X(n + D.leads[low.j]), ly = Math.min(H - B - 8, Y(low.v) + 30);
@@ -114,6 +117,6 @@
       if (vis) { if (rest > 0) { rest -= dt; if (rest <= 0) k = 0; } else { k += dt * SPEED; if (k >= KMAX) { k = KMAX; rest = 2500; } } frame(k); }
       requestAnimationFrame(loop); })(0);
   }
-  document.querySelectorAll('[data-r6chart]').forEach(chart);
+  chart(EL);
   }
 })();

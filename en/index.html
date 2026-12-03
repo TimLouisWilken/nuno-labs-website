@@ -59,7 +59,7 @@
 .hint{position:absolute;right:clamp(18px,2.6vw,38px);top:84px;z-index:5;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:opacity .4s;display:flex;gap:10px;align-items:center}
 .hint::after{content:"";width:1px;height:26px;background:var(--ink);animation:nudge 1.6s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(8px)}}
 
-.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}.fcs-gap{padding-bottom:0}
+.fcs{padding:clamp(70px,11vh,120px) 0 clamp(50px,8vh,90px)}.fcs-gap{padding-bottom:0}.fcs-live{padding-top:clamp(20px,4vh,40px)}
 .fcs-h{max-width:1120px;margin:0 auto clamp(30px,5vh,52px)}
 .fcs-h small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fcs-h h2{font-size:clamp(23px,2.2vw,32px);font-weight:500;letter-spacing:-.022em;line-height:1.15;margin:0;max-width:16em}
@@ -163,6 +163,16 @@
     <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
     <div class="i-top"><span>Solar park in southern Germany · 11 September 2026</span><span>Forecast from <b data-out="time">07:15</b></span><span>Up to 2 h ahead</span></div>
     <div data-r6chart></div>
+    <div class="i-key"><span>Measured</span><span class="f">Nuno forecast</span><span class="l">Measured later</span></div>
+    <table class="i-ro"><tr><th>Now</th><th>+15 min</th><th>+30 min</th><th>+1 h</th><th>+2 h</th><th>Ramp 15 min</th></tr>
+    <tr><td data-out="now">–</td><td class="fc" data-out="p15">–</td><td class="fc" data-out="p30">–</td><td class="fc" data-out="p60">–</td><td class="fc" data-out="p120">–</td><td class="fc" data-out="ramp">–</td></tr></table>
+  </div><p class="note">Measured output of a solar park · forecast simulated for illustration · output in % of installed capacity</p></div>
+  </section>
+  <section class="fcs fcs-live">
+    <div class="fcs-h"><h2 data-reveal>This is the forecast as it was delivered live.</h2></div>
+    <div class="fcs-b"><div class="instr" data-chart-wrap data-reveal>
+    <div class="i-top"><span>Solar park in southern Germany · 11 September 2026</span><span>Forecast from <b data-out="time">07:15</b></span><span>Up to 2 h ahead</span></div>
+    <div data-r6chart data-variante="live"></div>
     <div class="i-key"><span>Measured</span><span class="f">Nuno forecast</span><span class="l">Measured later</span></div>
     <table class="i-ro"><tr><th>Now</th><th>+15 min</th><th>+30 min</th><th>+1 h</th><th>+2 h</th><th>Ramp 15 min</th></tr>
     <tr><td data-out="now">–</td><td class="fc" data-out="p15">–</td><td class="fc" data-out="p30">–</td><td class="fc" data-out="p60">–</td><td class="fc" data-out="p120">–</td><td class="fc" data-out="ramp">–</td></tr></table>
@@ -308,6 +318,6 @@
   addEventListener('resize', fit); fit(); loop();
 })();
 </script>
-<script src="../assets/raster.js?v=823713f0"></script><script src="../assets/nuno.js?v=dbf7d633"></script><script src="../assets/m1-beispiel.js?v=cb025529"></script><script src="../assets/r6chart.js?v=2596071f"></script><script src="../assets/r6gap.js?v=5437e86a"></script>
+<script src="../assets/raster.js?v=823713f0"></script><script src="../assets/nuno.js?v=dbf7d633"></script><script src="../assets/m1-beispiel.js?v=cb025529"></script><script src="../assets/r6chart.js?v=ff2eaa19"></script><script src="../assets/r6gap.js?v=5437e86a"></script>
 </body>
 </html>
