@@ -84,7 +84,7 @@
       q('.k-fcp').innerHTML = dots.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2"/>`).join('');
       const nx = X(n);
       q('.k-now').setAttribute('x1', nx); q('.k-now').setAttribute('x2', nx);
-      const nl = q('.k-nowlab'); nl.textContent = TX.now + ' ' + hhmm(T0 + n); nl.setAttribute('x', nx); nl.setAttribute('text-anchor', n > N * .82 ? 'end' : 'middle');
+      const nl = q('.k-nowlab'); nl.textContent = TX.now + ' ' + hhmm(T0 + n); const lw = nl.getComputedTextLength ? nl.getComputedTextLength() : 0; nl.setAttribute('text-anchor', 'start'); nl.setAttribute('x', Math.max(L + 2, Math.min(W - R + (NARROW ? 6 : 60) - lw, nx - lw / 2)).toFixed(1));
       q('.k-mark').setAttribute('cx', X(last[0])); q('.k-mark').setAttribute('cy', Y(now));
       /* größter vorhergesagter Einbruch, direkt am Diagramm vermerkt */
       let low = { v: now, j: -1 }; D.leads.forEach((l, j) => { if (l < 15) return; const v = pred(k, j); if (v < low.v) low = { v, j }; });

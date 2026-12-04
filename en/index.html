@@ -98,6 +98,8 @@
 .cred{font-size:12px;color:var(--muted);padding:0 0 36px}
 @media(max-width:860px){.nav>a:not(.brand):not(.cta),.dd{display:none}.mm{display:block}.nav{gap:14px}.say,.three{grid-template-columns:1fr}.three div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}.say p{justify-self:start}.copy{width:auto;right:18px;bottom:calc(clamp(30px,5vh,52px) + 172px)}.copy p{font-size:15px;margin-top:12px}.hud{width:auto;left:18px;right:18px;padding:10px 14px 8px}.hud footer,.pk{display:none}.hud header b{font-size:22px}.hud svg{margin-top:2px}.det b u{display:none}.say{padding:70px 0 44px;gap:20px}.fcs{padding:60px 0 40px}.sol{padding-top:70px}.end{margin-top:64px;padding-top:36px}.band{margin-top:56px}.band figcaption span+span{display:none}.more{margin-top:24px}.foot{gap:10px 20px}.foot span{flex-basis:100%}.p-top{padding:11px 14px;gap:10px}.p-chart{padding:14px 8px 8px}.legend{gap:6px 14px;font-size:11.5px;padding-left:6px}.kpi{padding:12px 14px}.kpi:nth-child(odd){border-right:1px solid var(--line)}.kpi:nth-last-child(-n+2){border-bottom:0}.kpi b{font-size:22px}.meta span:nth-child(n+2),.hint{display:none}}
 @media(max-width:860px) and (max-height:700px){.copy p{display:none}}
+/* Handy: Wolken laufen hinter dem Text durch, ein weicher Hof in Hintergrundfarbe hält die Schrift lesbar */
+@media(max-width:860px){.copy div{background:var(--bg);box-shadow:0 0 28px 22px var(--bg);border-radius:12px}}
 .copy small,.fcs-h small,.three small,.lrow small,.meta,.hint,.band figcaption,.hud header span,.hud footer,.hud text,.det b,.det span,.cred{font-family:var(--mono);letter-spacing:.03em}
 .copy small,.fcs-h small,.three small,.lrow small,.hud header>span,.hud footer{font-size:11px}
 .say h2 em{font-style:normal;color:var(--muted)}
@@ -251,7 +253,7 @@
   let K = 1, target = 0, p = 0, t = 0;
   function fit() { const w = innerWidth, h = innerHeight; let s = Math.max(w / 1920, h / 1080), dx = 0, dy = 0;
     /* Hochformat: kleiner zeichnen und die Sonne ins obere Drittel rücken, statt nur die Bildmitte zu zeigen */
-    if (w / h < .8) { s = Math.max(w / 800, h / 1080 * .6); dx = .1 * w - (1205 - 960) * s; dy = -.12 * h - (430 - 540) * s; }
+    if (w / h < .8) { s = Math.max(w / 800, h / 1080 * .6); dx = .1 * w - (1205 - 960) * s; dy = -.2 * h - (430 - 540) * s; }
     world.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + s + ')'; world.style.setProperty('--ls', Math.max(1, .74 / s).toFixed(2)); K = Math.min(1.6, Math.max(.7, s * (devicePixelRatio || 1))); cv.width = 1920 * K; cv.height = 1080 * K; }
   function dens(c, wx, wy) {
     const m = MAPS[c.m]; let u = (wx - c.x) / c.w; const v = (wy - c.y) / c.h; if (u < 0 || u > 1 || v < 0 || v > 1) return 0; if (c.flip) u = 1 - u;
@@ -318,6 +320,6 @@
   addEventListener('resize', fit); fit(); loop();
 })();
 </script>
-<script src="../assets/raster.js?v=823713f0"></script><script src="../assets/nuno.js?v=dbf7d633"></script><script src="../assets/m1-beispiel.js?v=cb025529"></script><script src="../assets/r6chart.js?v=ff2eaa19"></script><script src="../assets/r6gap.js?v=5437e86a"></script>
+<script src="../assets/raster.js?v=823713f0"></script><script src="../assets/nuno.js?v=dbf7d633"></script><script src="../assets/m1-beispiel.js?v=cb025529"></script><script src="../assets/r6chart.js?v=44797dac"></script><script src="../assets/r6gap.js?v=5437e86a"></script>
 </body>
 </html>
