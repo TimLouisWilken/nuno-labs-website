@@ -116,7 +116,8 @@
       el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); P.tx = e.clientX - r.left; P.ty = e.clientY - r.top; if (!P.a) { P.x = P.tx; P.y = P.ty; } P.ta = 1; });
       el.addEventListener('pointerleave', () => { P.ta = 0; });
     }
-    function size() { const r = el.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; }
+    /* nur bei echter Größenänderung neu anlegen: das Ein-/Ausblenden der Adressleiste auf dem Handy löst resize aus, und ein neu dimensioniertes Canvas ist kurz leer */
+    function size() { const r = el.getBoundingClientRect(); if (r.width === W && r.height === H) return false; W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; return true; }
     function draw() {
       P.x += (P.tx - P.x) * .18; P.y += (P.ty - P.y) * .18; P.a += (P.ta - P.a) * .08; if (P.a < .002) P.a = 0;
       const m = make(t, W, H, P), buf = [[], [], [], [], [], []];
@@ -125,7 +126,7 @@
       for (let k = 1; k < 6; k++) { const b = buf[k]; if (!b.length) continue; ctx.fillStyle = COL[k]; ctx.beginPath(); for (let i = 0; i < b.length; i += 3) { ctx.moveTo(b[i] + b[i + 2], b[i + 1]); ctx.arc(b[i], b[i + 1], b[i + 2], 0, 6.283); } ctx.fill(); }
       m.after && m.after(ctx);
     }
-    size(); draw(); addEventListener('resize', () => { size(); draw(); });
+    size(); draw(); addEventListener('resize', () => { if (size()) draw(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     if (RM) return;
     new IntersectionObserver(e => vis = e[0].isIntersecting, { rootMargin: '60px' }).observe(el);
@@ -142,7 +143,7 @@
     const sp = +el.dataset.sp || 8, row = sp * .866, fx = +(el.dataset.fx ?? .5), fy = +(el.dataset.fy ?? .5);
     let W = 0, H = 0, dpr = 1, cells = [], vis = false, t = 0, mx = -999, my = -999, shown = -1;
     function build() {
-      const r = el.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cells = [];
+      const r = el.getBoundingClientRect(); if (r.width === W && r.height === H) return false; W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cells = [];
       const sc = Math.max(W / m.w, H / m.h), ox = (W - m.w * sc) * fx, oy = (H - m.h * sc) * fy;
       for (let j = 0, y = row / 2; y < H; j++, y = row / 2 + j * row) for (let x = sp / 2 + (j & 1) * sp / 2; x < W; x += sp) {
         const u = Math.min(m.w - 1.001, Math.max(0, (x - ox) / sc)), v = Math.min(m.h - 1.001, Math.max(0, (y - oy) / sc)), x0 = u | 0, y0 = v | 0, ax = u - x0, ay = v - y0, c = [0, 0, 0];
@@ -165,7 +166,7 @@
       }
       shown = p;
     }
-    build(); draw(); addEventListener('resize', () => { build(); draw(); });
+    build(); draw(); addEventListener('resize', () => { if (build() !== false) draw(); });
     if (RM) return;
     el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
     el.addEventListener('pointerleave', () => { mx = my = -999; });

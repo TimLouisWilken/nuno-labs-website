@@ -237,7 +237,7 @@
   const power = p => { const u = p * MIN; return PMAX * clr(u) * att(u) * (1 - .55 * late(u)) + .2 * Math.sin(p * 90) + .12 * Math.sin(p * 37); };
   /* Probabilistische Prognose als Ensemble: Zeitpunkt und Tiefe jedes Einbruchs streuen. Erfasste Wolken sind eng bestimmt,
      die spätere Phase deutlich unsicherer; die Unsicherheit wächst mit dem Horizont. */
-  const M = 41, iz = q => { const t = Math.sqrt(-2 * Math.log(q < .5 ? q : 1 - q)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return q < .5 ? -z : z; };
+  const M = innerWidth < 860 ? 25 : 41, iz = q => { const t = Math.sqrt(-2 * Math.log(q < .5 ? q : 1 - q)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return q < .5 ? -z : z; };
   const Z = []; for (let i = 0; i < M; i++) Z.push(iz((i + .5) / M));
   const zz = (i, k, s) => Z[(i * (2 * k + 3) + k * s + s) % M];
   const qs = (a, q) => { const k = q * (a.length - 1), i = Math.floor(k), f = k - i; return a[i] + (a[Math.min(a.length - 1, i + 1)] - a[i]) * f; };
@@ -325,6 +325,6 @@
   addEventListener('resize', fit); fit(); loop();
 })();
 </script>
-<script src="../assets/raster.js?v=823713f0"></script><script src="../assets/nuno.js?v=dbf7d633"></script><script src="../assets/m1-beispiel.js?v=cb025529"></script><script src="../assets/r6chart.js?v=44797dac"></script><script src="../assets/r6gap.js?v=5437e86a"></script>
+<script src="../assets/raster.js?v=c049b308"></script><script src="../assets/nuno.js?v=dbf7d633"></script><script src="../assets/m1-beispiel.js?v=cb025529"></script><script src="../assets/r6chart.js?v=44797dac"></script><script src="../assets/r6gap.js?v=5437e86a"></script>
 </body>
 </html>
