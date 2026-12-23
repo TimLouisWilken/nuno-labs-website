@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuno Labs · Entwürfe im Vergleich</title>
+<style>
+@font-face{font-family:Inter;src:url(gruppe/assets/schrift/Inter-Regular.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#141312;-webkit-font-smoothing:antialiased}
+.rahmen{max-width:1240px;margin:0 auto;padding:clamp(40px,7vw,96px) clamp(20px,4vw,48px) 96px}
+h1{font-size:clamp(34px,5vw,56px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.vor{margin-top:16px;font-size:18px;line-height:1.5;color:#5d5952;max-width:36em}
+.liste{margin-top:clamp(40px,6vw,72px);display:grid;grid-template-columns:repeat(2,1fr);gap:48px 28px}
+.karte{display:block;color:inherit;text-decoration:none}
+.karte.breit{grid-column:1/-1}
+.bild{display:block;border-radius:20px;overflow:hidden;background:#f2f1ee;aspect-ratio:16/10;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.breit .bild{aspect-ratio:16/7}
+.bild img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.karte:hover .bild{transform:translateY(-4px)}
+h2{margin-top:18px;font-size:24px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.marke{font-size:13px;font-weight:500;letter-spacing:0;padding:4px 12px;border-radius:999px;background:#F43E0A;color:#141312}
+.karte p{margin-top:8px;font-size:16px;line-height:1.5;color:#5d5952;max-width:34em}
+.auf{margin-top:14px;display:inline-block;font-size:15px;font-weight:500;padding:10px 20px;border-radius:999px;background:#141312;color:#fff}
+.karte:hover .auf{background:#F43E0A;color:#141312}
+.fuss{margin-top:72px;font-size:14px;line-height:1.5;color:#77726a;max-width:44em}
+@media(max-width:760px){.liste{grid-template-columns:1fr}.breit .bild{aspect-ratio:16/10}}
+@media(prefers-reduced-motion:reduce){.bild{transition:none}}
+</style>
+</head>
+<body>
+<main class="rahmen">
+<h1>Entwürfe im Vergleich</h1>
+<p class="vor">Fünf Fassungen der neuen Website: die aktuelle Hauptseite und vier Entwürfe mit demselben Inhalt in anderer Gestaltung.</p>
+
+<div class="liste">
+
+<a class="karte breit" href="../../">
+<span class="bild"><img src="assets/vorschau-haupt.jpg" alt="Vorschau der Hauptseite"></span>
+<h2>Prognosewelle <span class="marke">Hauptseite</span></h2>
+<p>Die aktuelle Fassung der Hauptlinie. Im Kopf steht die Prognose als Lichtkurve aus glühenden Lamellen.</p>
+<span class="auf">Ansehen</span>
+</a>
+
+<a class="karte" href="a/index.html">
+<span class="bild"><img src="assets/vorschau-a.jpg" alt="Vorschau Entwurf A" loading="lazy"></span>
+<h2>A · Helles Licht</h2>
+<p>Helle Seite mit oranger Sonne und Strahlenzeichen im Kopf.</p>
+<span class="auf">Ansehen</span>
+</a>
+
+<a class="karte" href="b/index.html">
+<span class="bild"><img src="assets/vorschau-b.jpg" alt="Vorschau Entwurf B" loading="lazy"></span>
+<h2>B · Licht aus dem Dunkel</h2>
+<p>Dunkle Bühnen mit einer Sonne, die der Maus folgt, im Wechsel mit weißen Abschnitten.</p>
+<span class="auf">Ansehen</span>
+</a>
+
+<a class="karte" href="c/index.html">
+<span class="bild"><img src="assets/vorschau-c.jpg" alt="Vorschau Entwurf C" loading="lazy"></span>
+<h2>C · Filmisch</h2>
+<p>Der Sensor Hub im Kopf, ein Film, der beim Scrollen läuft, und die Lösungen als Bildkarten.</p>
+<span class="auf">Ansehen</span>
+</a>
+
+<a class="karte" href="gruppe/index.html">
+<span class="bild"><img src="assets/vorschau-gruppe.jpg" alt="Vorschau Entwurf der Agentengruppe" loading="lazy"></span>
+<h2>D · Lichtkurve überall</h2>
+<p>Die Lichtkurve der Hauptseite als Leitbild auf jeder Seite: Kopf, Datenbild, Karte und Schluss sind aus denselben Lamellen gemalt.</p>
+<span class="auf">Ansehen</span>
+</a>
+
+</div>
+
+<p class="fuss">Arbeitsstände, nicht für Suchmaschinen freigegeben. In den Entwürfen A bis D fehlen noch Impressum, Datenschutz und Stellenseiten; der Kalender auf der Kontaktseite ist ein Platzhalter.</p>
+</main>
+</body>
+</html>
